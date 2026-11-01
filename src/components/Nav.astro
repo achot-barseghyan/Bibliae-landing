@@ -20,9 +20,40 @@ const release = IOS.label.charAt(0).toUpperCase() + IOS.label.slice(1);
       <a class="liturgy rosary" href={ROSARY_URL}><span class="dot dot-gold" aria-hidden="true"></span>Chapelet</a>
       <a class="link" href="/#fonctions">Fonctionnalités</a>
       <a class="cta" href="/#telecharger"><ModeText><Fragment slot="live">Télécharger</Fragment><Fragment slot="soon">{release}</Fragment></ModeText></a>
+      <button class="toggle" type="button" aria-expanded="false" aria-controls="nav-menu" aria-label="Ouvrir le menu" data-nav-toggle>
+        <span></span><span></span>
+      </button>
     </div>
   </nav>
+  <div class="menu" id="nav-menu" data-nav-menu>
+    <a href={LITURGY_URL}><span class="dot" aria-hidden="true"></span>Liturgie du jour</a>
+    <a href={ROSARY_URL}><span class="dot dot-gold" aria-hidden="true"></span>Chapelet</a>
+    <a href="/#fonctions">Fonctionnalités</a>
+  </div>
 </header>
+
+<script>
+  const nav = document.querySelector<HTMLElement>('[data-nav]');
+  const toggle = document.querySelector<HTMLButtonElement>('[data-nav-toggle]');
+  const menu = document.querySelector<HTMLElement>('[data-nav-menu]');
+
+  const setOpen = (open: boolean) => {
+    nav?.classList.toggle('open', open);
+    toggle?.setAttribute('aria-expanded', String(open));
+    toggle?.setAttribute('aria-label', open ? 'Fermer le menu' : 'Ouvrir le menu');
+  };
+
+  toggle?.addEventListener('click', () => setOpen(!nav?.classList.contains('open')));
+  menu?.addEventListener('click', (e) => {
+    if ((e.target as HTMLElement).closest('a')) setOpen(false);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') setOpen(false);
+  });
+  matchMedia('(min-width: 900px)').addEventListener('change', (e) => {
+    if (e.matches) setOpen(false);
+  });
+</script>
 
 <style>
   .progress {
@@ -134,20 +165,77 @@ const release = IOS.label.charAt(0).toUpperCase() + IOS.label.slice(1);
     color: var(--ink-dark);
   }
 
+  .toggle {
+    display: none;
+    position: relative;
+    width: 40px;
+    height: 40px;
+    border: 0.5px solid rgba(226, 190, 110, 0.35);
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+  }
+  .toggle span {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    height: 1.5px;
+    background: var(--paper-light);
+    transition: transform 0.3s var(--ease);
+  }
+  .toggle span:first-child {
+    top: 16px;
+  }
+  .toggle span:last-child {
+    top: 22px;
+  }
+  .nav.open .toggle span:first-child {
+    transform: translateY(3px) rotate(45deg);
+  }
+  .nav.open .toggle span:last-child {
+    transform: translateY(-3px) rotate(-45deg);
+  }
+
+  .menu {
+    display: none;
+  }
+
   @media (max-width: 899px) {
-    .link {
-      display: none;
-    }
-  }
-  @media (max-width: 639px) {
-    .rosary {
-      display: none;
-    }
-  }
-  /* Le lien du hero suffit sur petit écran */
-  @media (max-width: 479px) {
+    .link,
     .liturgy {
       display: none;
+    }
+    .links {
+      gap: 12px;
+    }
+    .toggle {
+      display: block;
+    }
+    .nav.open {
+      background: rgba(21, 18, 14, 0.96);
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+      border-bottom-color: rgba(226, 190, 110, 0.25);
+    }
+    .nav.open .menu {
+      display: flex;
+    }
+    .menu {
+      flex-direction: column;
+      padding: 12px var(--gutter) 8px;
+    }
+    .menu a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 0;
+      font-family: var(--serif);
+      font-size: 22px;
+      color: var(--paper-light);
+      border-top: 0.5px solid rgba(226, 190, 110, 0.15);
+    }
+    .menu a:first-child {
+      border-top: 0;
     }
   }
 </style>

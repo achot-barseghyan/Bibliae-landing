@@ -1,7 +1,7 @@
 // Page /liturgie : charge le jour (AELF), remplit les sections, pilote le défilement et les liseuses.
 import { getInfo, getMasses, getOffice, HOUR_KEYS, type Info, type Mass, type Office, type Reading } from './aelf';
 import { COL, TINT, addDays, iso, liturgicalYear, monday, monthName, parse, roman, title, todayIso, weekdayName, weekdayShort, type Title } from './calendar';
-import { HOURS, arcU, arcXY, nowIndex } from './hours';
+import { HOURS, nowIndex } from './hours';
 
 const EASE = 'cubic-bezier(.2,.7,.2,1)';
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -32,14 +32,12 @@ const nowI = nowIndex();
 let t: Title | null = null;
 let masses: Mass[] = [];
 let massI = 0;
-let hi = -1; // heure affichée dans la section des heures
 let activeCard = -1;
 
 /* ---------- Libellés de l'heure courante ---------- */
 
 $$('[data-now-call]').forEach((el) => (el.textContent = HOURS[nowI].call));
 $$('[data-now-name]').forEach((el) => (el.textContent = HOURS[nowI].name));
-$$('[data-hour-dot]').forEach((el, i) => el.classList.toggle('is-now', i === nowI));
 $$('[data-o-hour]').forEach((el, i) => el.classList.toggle('is-now', i === nowI));
 
 /* ---------- Jour ---------- */
@@ -349,17 +347,7 @@ const mix = (a: string, b: string, f: number) => {
   const A = hex(a), B = hex(b);
   return A.map((v, i) => Math.round(v + (B[i] - v) * f));
 };
-const toHex = (c: number[]) => '#' + c.map((v) => v.toString(16).padStart(2, '0')).join('');
 const rgb = (c: number[], a?: number) => (a == null ? `rgb(${c})` : `rgba(${c},${a})`);
-/** Contraste WCAG entre deux couleurs RVB */
-const lum = (c: number[]) => {
-  const [r, g, b] = c.map((v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-};
-const contrast = (a: number[], b: number[]) => {
-  const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
-  return (x + 0.05) / (y + 0.05);
-};
 
 const el = {
   // Seul l'anneau tourne au défilement : la date au centre reste droite
@@ -367,16 +355,6 @@ const el = {
   read: $('[data-readings]'),
   thread: $('[data-thread]'),
   words: $('[data-gospel-words]'),
-  hours: $('[data-hours]'),
-  stage: $('[data-stage]'),
-  sky: $('[data-sky]'),
-  stars: $('[data-stars]'),
-  halo: $('[data-halo]'),
-  orb: $('[data-orb]'),
-  ground: $('[data-ground]'),
-  horizon: $('[data-horizon]'),
-  hint: $('[data-hint]'),
-  prog: $('[data-arc-prog]') as unknown as SVGPolylineElement | null,
 };
 
 function tick() {
@@ -403,51 +381,6 @@ function tick() {
     const q = reduced ? 1 : clamp((vh * 0.85 - r.top) / (r.height + vh * 0.25));
     const ws = el.words.children;
     for (let i = 0; i < ws.length; i++) ws[i].classList.toggle('on', (i + 1) / ws.length <= q + 0.001);
-  }
-
-  if (!el.hours) return;
-  const N = HOURS.length;
-  const r = el.hours.getBoundingClientRect();
-  const p = clamp(-r.top / (r.height - vh));
-  const tt = p * (N - 1);
-  const i0 = Math.floor(tt), i1 = Math.min(N - 1, i0 + 1), f = tt - i0;
-  const A = HOURS[i0].sky, B = HOURS[i1].sky;
-  const top = mix(A[0], B[0], f), bot = mix(A[1], B[1], f), orb = mix(A[4], B[4], f);
-  const st = A[3] + (B[3] - A[3]) * f;
-  // Encre crème ou sombre selon le ciel réellement affiché (là où passent les noms d'heures) :
-  // un mélange des deux donnerait un gris illisible entre deux heures
-  const pick = (bg: number[]) => (contrast(hex('#F4EDDC'), bg) >= contrast(hex('#23201A'), bg) ? hex('#F4EDDC') : hex('#23201A'));
-  const ink = pick(top.map((v, i) => v + (bot[i] - v) * 0.6));
-  // La barre du haut repose sur le haut du ciel, souvent plus sombre que l'arc
-  const topInk = pick(top.map((v, i) => v + (bot[i] - v) * 0.15));
-  if (el.sky) el.sky.style.background = `linear-gradient(180deg,${rgb(top)} 0%,${rgb(bot)} 46%)`;
-  if (el.stage) {
-    el.stage.style.setProperty('--sky-ink', rgb(ink));
-    el.stage.style.setProperty('--sky-sub', rgb(ink, 0.7));
-    el.stage.style.setProperty('--sky-top-ink', rgb(topInk));
-    el.stage.style.setProperty('--sky-top-sub', rgb(topInk, 0.7));
-  }
-  if (el.ground) el.ground.style.background = `linear-gradient(180deg,${rgb(mix(toHex(bot), '#0F1526', 0.72))} 0%,#0F1526 100%)`;
-  if (el.stars) el.stars.style.opacity = st.toFixed(3);
-  const [x, y] = arcXY(arcU(tt, N));
-  if (el.orb) {
-    el.orb.style.left = `${x}%`;
-    el.orb.style.top = `${y}%`;
-    el.orb.style.background = `radial-gradient(circle at 40% 38%,#FFFDF4,${rgb(orb)} 62%)`;
-    el.orb.style.boxShadow = `0 0 46px 14px ${rgb(orb, 0.65)}`;
-  }
-  if (el.halo) {
-    el.halo.style.left = `${x}%`;
-    el.halo.style.top = `${y}%`;
-    el.halo.style.background = `radial-gradient(circle,${rgb(orb, 0.4 - st * 0.25)},transparent 60%)`;
-  }
-  el.prog?.setAttribute('stroke-dashoffset', (1 - arcU(tt, N)).toFixed(4));
-  if (el.horizon) el.horizon.style.background = `linear-gradient(90deg,transparent,${rgb(orb, 0.9)} ${x}%,transparent)`;
-  if (el.hint) el.hint.style.opacity = p < 0.03 ? '1' : '0';
-  const nhi = Math.round(tt);
-  if (nhi !== hi) {
-    hi = nhi;
-    renderHourPanel(true);
   }
 }
 
@@ -478,56 +411,47 @@ const office = (k: number, d = date) => {
 function prefetchOffices() {
   // L'heure courante d'abord, les autres ensuite
   const want = date;
-  office(nowI, want).then(() => {
-    if (want === date) renderHourPanel(false);
-  }, () => {});
-  HOURS.forEach((_, i) => i !== nowI && office(i, want).then(() => want === date && i === hi && renderHourPanel(false), () => {}));
+  office(nowI, want).catch(() => {});
+  HOURS.forEach((_, i) => i !== nowI && office(i, want).catch(() => {}));
+  // Les cartes mènent à l'office du jour affiché
+  skyCards.forEach((a, i) => a.setAttribute('href', withDate(`/liturgie/${HOURS[i].slug}`)));
 }
 
-function renderHourPanel(animate: boolean) {
-  const k = Math.max(0, hi);
-  const hr = HOURS[k];
-  const set = (s: string, v: string) => $$(s).forEach((n) => (n.textContent = v));
-  set('[data-hr-window]', hr.window);
-  set('[data-hr-name]', hr.name);
-  set('[data-hr-tag]', hr.tag);
-  set('[data-hr-call]', hr.call);
-  $$('[data-pray], [data-full]').forEach((a) => a.setAttribute('href', withDate(`/liturgie/${hr.slug}`)));
-  set('[data-counter]', `${String(k + 1).padStart(2, '0')} / ${String(HOURS.length).padStart(2, '0')}`);
-  $$('[data-hour-dot]').forEach((b, i) => b.classList.toggle('is-on', i === k));
-  const parts = $('[data-hr-parts]');
-  if (parts) {
-    const want = date;
-    office(k).then(
-      (o) => {
-        if (want !== date || k !== Math.max(0, hi)) return;
-        parts.replaceChildren(...o.parts.map(([a, b]) => h('div', {}, h('dt', {}, a), h('dd', {}, b))));
-      },
-      () => parts.replaceChildren(),
-    );
-  }
-  if (animate && !reduced) $('[data-panel]')?.animate([{ opacity: 0, transform: 'translateY(16px)', filter: 'blur(6px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }], { duration: 650, easing: EASE });
-}
+/* Rangée des ciels : une carte par heure, l'heure en cours mise en avant */
+const skyRow = $('[data-sky-row]');
+const skyCards = $$<HTMLAnchorElement>('[data-sky-card]');
+skyCards[nowI]?.classList.add('is-now');
 
-function scrollToHour(i: number) {
-  if (!el.hours) return;
-  const top = el.hours.getBoundingClientRect().top + scrollY;
-  scrollTo({ top: top + (i / (HOURS.length - 1)) * (el.hours.offsetHeight - innerHeight) + 2, behavior: reduced ? 'auto' : 'smooth' });
+function scrollToHour(i: number, smooth = !reduced) {
+  const c = skyCards[i]?.parentElement;
+  if (!skyRow || !c) return;
+  const pad = parseFloat(getComputedStyle(skyRow).scrollPaddingLeft) || 0;
+  skyRow.scrollTo({ left: c.offsetLeft - skyRow.offsetLeft - pad, behavior: smooth ? 'smooth' : 'auto' });
 }
-$$('[data-hour-dot]').forEach((b, i) => b.addEventListener('click', () => scrollToHour(i)));
-$$('[data-go-now]').forEach((b) => b.addEventListener('click', () => scrollToHour(nowI)));
+// Au chargement, la rangée s'ouvre sur l'heure en cours
+requestAnimationFrame(() => scrollToHour(nowI, false));
+$$('[data-go-now]').forEach((b) =>
+  b.addEventListener('click', () => {
+    const s = $('[data-hours]');
+    if (s && s.getBoundingClientRect().top > innerHeight * 0.5) scrollTo({ top: s.getBoundingClientRect().top + scrollY - 70, behavior: reduced ? 'auto' : 'smooth' });
+    scrollToHour(nowI);
+  }),
+);
+$$('[data-sky-step]').forEach((b) =>
+  b.addEventListener('click', () => {
+    const c = skyCards[0]?.parentElement;
+    skyRow?.scrollBy({ left: Number(b.dataset.skyStep) * (c ? c.offsetWidth + 16 : 280), behavior: reduced ? 'auto' : 'smooth' });
+  }),
+);
 // Liens vers la page de l'heure ; avec JS, on ouvre plutôt la liseuse (clic simple uniquement)
 const plainClick = (e: MouseEvent) => e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
-$('[data-pray]')?.addEventListener('click', (e) => {
-  if (!plainClick(e)) return;
-  e.preventDefault();
-  openOffice(Math.max(0, hi), 'guide');
-});
-$('[data-full]')?.addEventListener('click', (e) => {
-  if (!plainClick(e)) return;
-  e.preventDefault();
-  openOffice(Math.max(0, hi), 'full');
-});
+skyCards.forEach((a, i) =>
+  a.addEventListener('click', (e) => {
+    if (!plainClick(e)) return;
+    e.preventDefault();
+    openOffice(i, 'guide');
+  }),
+);
 
 /* ---------- Liseuses ---------- */
 
