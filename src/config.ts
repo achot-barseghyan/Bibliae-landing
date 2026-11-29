@@ -21,6 +21,8 @@ export const ROSARY_URL = '/chapelet';
  */
 export const APP_LINKS_LIVE = true;
 export const APP_WIN_LINK = 'bibliae://quiz/gagnant';
+/** Écran « Nouveau mot de passe » de l'app (page /reinitialiser, lien de l'e-mail) ; le jeton est ajouté en ?jeton=. */
+export const APP_RESET_LINK = 'bibliae://quiz/reinitialiser';
 /**
  * App Links Android : empreintes SHA-256 du certificat qui signe l'app (Play Console › Configuration ›
  * Intégrité de l'application › Certificat de la clé de signature d'application). Vide : /.well-known/assetlinks.json répond 404.

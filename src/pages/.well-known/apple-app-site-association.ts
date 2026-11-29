@@ -7,7 +7,8 @@ import type { APIRoute } from 'astro';
 export const prerender = false;
 
 const APP_ID = 'RTUBA9SDYK.com.bibliae.app';
-const PATHS = ['/concours/*'];
+// /reinitialiser : lien de l'e-mail « mot de passe oublié » du quiz.
+const PATHS = ['/concours/*', '/reinitialiser'];
 
 const body = JSON.stringify({
   applinks: {

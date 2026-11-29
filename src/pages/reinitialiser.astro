@@ -1,0 +1,278 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Footer from '../components/Footer.astro';
+import StoreButtons from '../components/StoreButtons.astro';
+import icon from '../assets/icone/icon-60.png';
+import { APP_RESET_LINK, CONTACT_EMAIL } from '../config';
+
+// Lien de l'e-mail « mot de passe oublié » du quiz : https://bibliae.app/reinitialiser?jeton=…
+// Quand l'app est installée, le lien universel (iOS) ou l'App Link (Android) l'ouvre directement ;
+// sinon cette page s'affiche et passe le jeton à l'app par le lien bibliae://.
+// Page statique : le jeton n'est lu que dans le navigateur, jamais envoyé au site.
+
+const steps = [
+  ['I', 'Ouvre cet e-mail sur ton téléphone', "Celui où l'app Bibliae est installée."],
+  ['II', 'Touche « Ouvrir Bibliae »', "L'app s'ouvre sur l'écran « Nouveau mot de passe »."],
+  ['III', 'Choisis ton nouveau mot de passe', "Le lien est valable 1 heure et ne sert qu'une fois."],
+];
+---
+
+<Base
+  title="Nouveau mot de passe — Bibliae"
+  description="Choisis un nouveau mot de passe pour ton compte du quiz Bibliae, dans l'app."
+  ogTitle="Nouveau mot de passe Bibliae"
+  ogDescription="Choisis un nouveau mot de passe dans l'app Bibliae."
+  noindex
+  themeColor="#141C30"
+>
+  <main class="reset">
+    <div class="sky" aria-hidden="true">
+      {Array.from({ length: 18 }, (_, i) => <span class="star" style={`left:${(i * 53) % 100}%;top:${(i * 37) % 90}%;animation-delay:-${(i * 0.7) % 4}s`} />)}
+    </div>
+
+    <a class="brand" href="/">
+      <Image src={icon} alt="" width={30} height={30} densities={[1, 2]} loading="eager" />
+      <span>Bibliae</span>
+    </a>
+
+    <div class="card">
+      <span class="medal" aria-hidden="true">✦</span>
+      <p class="kicker">Mot de passe oublié</p>
+      <h1>Nouveau <em>mot de passe</em></h1>
+      <p class="lead">Ton nouveau mot de passe se choisit dans l'app Bibliae, en toute sécurité.</p>
+
+      <p class="broken" id="reset-broken" role="alert" hidden>
+        Ce lien n'est pas complet. Ouvre l'app et demande un nouveau lien depuis « Mot de passe oublié&nbsp;? ».
+      </p>
+
+      <a class="open" id="reset-open" href={APP_RESET_LINK} data-base={APP_RESET_LINK}>Ouvrir Bibliae</a>
+
+      <ol class="steps">
+        {
+          steps.map(([n, title, sub]) => (
+            <li>
+              <span class="num" aria-hidden="true">{n}</span>
+              <span>
+                <span class="step-title">{title}</span>
+                <span class="step-sub">{sub}</span>
+              </span>
+            </li>
+          ))
+        }
+      </ol>
+
+      <div class="get">
+        <p>Pas encore l'app sur ce téléphone&nbsp;?</p>
+        <StoreButtons variant="cta" />
+      </div>
+
+      <p class="safe">
+        Tu n'as rien demandé&nbsp;? Ignore l'e-mail&nbsp;: ton mot de passe actuel reste valable. Ne transfère jamais ce
+        lien. Une question&nbsp;? <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+      </p>
+    </div>
+  </main>
+  <Footer />
+</Base>
+
+<script>
+  // Jeton du lien (32 octets en base64url) → bouton qui ouvre l'app sur l'écran « Nouveau mot de passe ».
+  const open = document.getElementById('reset-open') as HTMLAnchorElement | null;
+  const jeton = new URLSearchParams(location.search).get('jeton') ?? '';
+  if (open) {
+    if (/^[A-Za-z0-9_-]{43}$/.test(jeton)) {
+      open.href = `${open.dataset.base}?jeton=${jeton}`;
+    } else {
+      // Sans jeton valable, l'app ouvre « Mot de passe oublié » pour en redemander un.
+      document.getElementById('reset-broken')?.removeAttribute('hidden');
+    }
+  }
+</script>
+
+<style>
+  .reset {
+    position: relative;
+    overflow: hidden;
+    min-height: 100svh;
+    padding: 28px 16px 56px;
+    background: radial-gradient(120% 60% at 50% 12%, #2a3c66 0%, #141c30 55%, #0e1424 100%);
+    color: var(--night-cream);
+  }
+  .sky {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 520px;
+    pointer-events: none;
+  }
+  .star {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    border-radius: 50%;
+    background: var(--night-gold);
+    animation: twinkle 4s ease-in-out infinite;
+  }
+  @keyframes twinkle {
+    0%,
+    100% {
+      opacity: 0.2;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+  .brand {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--serif);
+    font-size: 22px;
+    color: var(--night-cream);
+  }
+  .brand img {
+    border-radius: 8px;
+  }
+  .card {
+    position: relative;
+    max-width: 520px;
+    margin: 64px auto 0;
+    padding: 44px 28px 28px;
+    border-radius: 24px;
+    background: var(--paper-light);
+    color: var(--ink);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+    text-align: center;
+  }
+  .medal {
+    position: absolute;
+    left: 50%;
+    top: -26px;
+    width: 52px;
+    height: 52px;
+    margin-left: -26px;
+    border-radius: 50%;
+    background: var(--oxblood);
+    box-shadow: 0 0 0 2px var(--night-gold), 0 0 30px rgba(240, 213, 142, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--serif);
+    font-size: 22px;
+    color: var(--night-gold);
+  }
+  .kicker {
+    font-weight: 600;
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: #8a6420;
+  }
+  h1 {
+    margin-top: 8px;
+    font-family: var(--serif);
+    font-weight: 300;
+    font-size: clamp(38px, 9vw, 50px);
+    line-height: 1.02;
+  }
+  h1 em {
+    color: var(--oxblood);
+  }
+  .lead {
+    margin-top: 12px;
+    font-family: var(--serif-text);
+    font-size: 18px;
+    line-height: 1.45;
+    color: rgba(35, 32, 26, 0.8);
+  }
+  .broken {
+    margin-top: 18px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: rgba(154, 58, 63, 0.1);
+    box-shadow: inset 0 0 0 1px rgba(154, 58, 63, 0.35);
+    font-size: 14px;
+    line-height: 1.45;
+    color: #7a2a2e;
+  }
+  .broken[hidden] {
+    display: none;
+  }
+  .open {
+    display: block;
+    margin-top: 22px;
+    padding: 17px 24px;
+    border-radius: 28px;
+    background: linear-gradient(180deg, #7a2a2e, #6b1e23);
+    color: var(--paper-light);
+    font-weight: 600;
+    font-size: 13px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    box-shadow: 0 10px 24px rgba(107, 30, 35, 0.3);
+  }
+  .open:hover {
+    color: var(--night-gold);
+  }
+  .steps {
+    margin: 26px 0 0;
+    padding: 0;
+    list-style: none;
+    text-align: left;
+  }
+  .steps li {
+    display: flex;
+    gap: 14px;
+    padding: 12px 0;
+    border-top: 1px solid rgba(35, 32, 26, 0.1);
+  }
+  .num {
+    flex: none;
+    width: 30px;
+    font-family: var(--serif);
+    font-size: 22px;
+    line-height: 1.1;
+    color: #9a3a3f;
+  }
+  .step-title {
+    display: block;
+    font-family: var(--serif);
+    font-weight: 500;
+    font-size: 20px;
+    line-height: 1.2;
+  }
+  .step-sub {
+    display: block;
+    margin-top: 2px;
+    font-size: 13px;
+    line-height: 1.4;
+    color: rgba(35, 32, 26, 0.68);
+  }
+  .get {
+    margin-top: 18px;
+    padding-top: 18px;
+    border-top: 1px solid rgba(35, 32, 26, 0.1);
+  }
+  .get p {
+    margin-bottom: 12px;
+    font-size: 13px;
+    color: rgba(35, 32, 26, 0.7);
+  }
+  .safe {
+    margin-top: 22px;
+    font-family: var(--serif-text);
+    font-size: 14px;
+    line-height: 1.5;
+    color: rgba(35, 32, 26, 0.7);
+  }
+  .safe a {
+    color: var(--oxblood);
+    text-decoration: underline;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .star {
+      animation: none;
+    }
+  }
+</style>
