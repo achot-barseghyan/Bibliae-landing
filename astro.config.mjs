@@ -10,6 +10,8 @@ export default defineConfig({
   adapter: vercel(),
   integrations: [
     sitemap({
+      // Pages de service (lien de l'e-mail du gagnant du quiz) : hors index
+      filter: (page) => !page.includes('/concours/'),
       // Pages des heures : route dynamique /liturgie/[heure], que le plugin ne peut pas énumérer seul
       customPages: ['office-des-lectures', 'laudes', 'tierce', 'sexte', 'none', 'vepres', 'complies'].map((p) => `https://bibliae.app/liturgie/${p}`),
       // Mêmes URL que les balises canonical (sans « / » final, sauf l'accueil)

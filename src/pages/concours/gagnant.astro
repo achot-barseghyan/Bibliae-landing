@@ -1,0 +1,268 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Footer from '../../components/Footer.astro';
+import StoreButtons from '../../components/StoreButtons.astro';
+import icon from '../../assets/icone/icon-60.png';
+import { APP_LINKS_LIVE, APP_WIN_LINK, CONTACT_EMAIL } from '../../config';
+
+// Bouton « Indiquer mon adresse » de l'e-mail du gagnant du concours du quiz.
+// L'adresse se donne dans l'app : cette page y renvoie (et ouvre l'app quand le lien bibliae:// est géré).
+
+const steps = [
+  ['I', "Ouvre l'app Bibliae", 'Avec le compte qui a joué au quiz.'],
+  ['II', 'Touche la carte « Quiz du jour »', "Sur l'accueil de l'app."],
+  ['III', 'Touche le bandeau doré', '« Tu as gagné ! Indique ton adresse », puis remplis le formulaire.'],
+];
+---
+
+<Base
+  title="Tu as gagné ! — Concours Bibliae"
+  description="Le lot du concours du quiz Bibliae t'attend : indique ton adresse de livraison dans l'app."
+  ogTitle="Tu as gagné le concours Bibliae"
+  ogDescription="Indique ton adresse de livraison dans l'app Bibliae."
+  noindex
+  themeColor="#141C30"
+>
+  <main class="win">
+    <div class="sky" aria-hidden="true">
+      <div class="rays"></div>
+      {Array.from({ length: 18 }, (_, i) => <span class="star" style={`left:${(i * 53) % 100}%;top:${(i * 37) % 90}%;animation-delay:-${(i * 0.7) % 4}s`} />)}
+    </div>
+
+    <a class="brand" href="/">
+      <Image src={icon} alt="" width={30} height={30} densities={[1, 2]} loading="eager" />
+      <span>Bibliae</span>
+    </a>
+
+    <div class="card">
+      <span class="medal" aria-hidden="true">I</span>
+      <p class="kicker">Concours du quiz</p>
+      <h1>Tu as <em>gagné</em>&nbsp;!</h1>
+      <p class="lead">
+        Ton lot t'attend. Indique ton adresse de livraison dans l'app Bibliae&nbsp;: la livraison est offerte.
+      </p>
+
+      {
+        APP_LINKS_LIVE && (
+          <a class="open" href={APP_WIN_LINK}>
+            Ouvrir Bibliae
+          </a>
+        )
+      }
+
+      <ol class="steps">
+        {
+          steps.map(([n, title, sub]) => (
+            <li>
+              <span class="num" aria-hidden="true">{n}</span>
+              <span>
+                <span class="step-title">{title}</span>
+                <span class="step-sub">{sub}</span>
+              </span>
+            </li>
+          ))
+        }
+      </ol>
+
+      <div class="get">
+        <p>Pas encore l'app sur ce téléphone&nbsp;?</p>
+        <StoreButtons variant="cta" />
+      </div>
+
+      <p class="safe">
+        Ton adresse se donne uniquement dans l'app. Nous ne te demanderons jamais de paiement ni de coordonnées bancaires pour
+        recevoir ton lot. Une question&nbsp;? <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+      </p>
+    </div>
+  </main>
+  <Footer />
+</Base>
+
+<style>
+  .win {
+    position: relative;
+    overflow: hidden;
+    min-height: 100svh;
+    padding: 28px 16px 56px;
+    background: radial-gradient(120% 60% at 50% 12%, #2a3c66 0%, #141c30 55%, #0e1424 100%);
+    color: var(--night-cream);
+  }
+  .sky {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 520px;
+    pointer-events: none;
+  }
+  .rays {
+    position: absolute;
+    left: 50%;
+    top: 200px;
+    width: 640px;
+    height: 640px;
+    margin: -320px 0 0 -320px;
+    background: repeating-conic-gradient(from 0deg, rgba(240, 213, 142, 0.14) 0deg 6deg, transparent 6deg 18deg);
+    -webkit-mask: radial-gradient(circle, #000 0 20%, transparent 60%);
+    mask: radial-gradient(circle, #000 0 20%, transparent 60%);
+    animation: spin 60s linear infinite;
+  }
+  .star {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    border-radius: 50%;
+    background: var(--night-gold);
+    animation: twinkle 4s ease-in-out infinite;
+  }
+  @keyframes twinkle {
+    0%,
+    100% {
+      opacity: 0.2;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+  .brand {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--serif);
+    font-size: 22px;
+    color: var(--night-cream);
+  }
+  .brand img {
+    border-radius: 8px;
+  }
+  .card {
+    position: relative;
+    max-width: 520px;
+    margin: 64px auto 0;
+    padding: 44px 28px 28px;
+    border-radius: 24px;
+    background: var(--paper-light);
+    color: var(--ink);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+    text-align: center;
+  }
+  .medal {
+    position: absolute;
+    left: 50%;
+    top: -26px;
+    width: 52px;
+    height: 52px;
+    margin-left: -26px;
+    border-radius: 50%;
+    background: var(--oxblood);
+    box-shadow: 0 0 0 2px var(--night-gold), 0 0 30px rgba(240, 213, 142, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--serif);
+    font-weight: 500;
+    font-size: 24px;
+    color: var(--night-gold);
+  }
+  .kicker {
+    font-weight: 600;
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: #8a6420;
+  }
+  h1 {
+    margin-top: 8px;
+    font-family: var(--serif);
+    font-weight: 300;
+    font-size: clamp(40px, 9vw, 52px);
+    line-height: 1;
+  }
+  h1 em {
+    color: var(--oxblood);
+  }
+  .lead {
+    margin-top: 12px;
+    font-family: var(--serif-text);
+    font-size: 18px;
+    line-height: 1.45;
+    color: rgba(35, 32, 26, 0.8);
+  }
+  .open {
+    display: block;
+    margin-top: 22px;
+    padding: 17px 24px;
+    border-radius: 28px;
+    background: linear-gradient(180deg, #7a2a2e, #6b1e23);
+    color: var(--paper-light);
+    font-weight: 600;
+    font-size: 13px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    box-shadow: 0 10px 24px rgba(107, 30, 35, 0.3);
+  }
+  .open:hover {
+    color: var(--night-gold);
+  }
+  .steps {
+    margin: 26px 0 0;
+    padding: 0;
+    list-style: none;
+    text-align: left;
+  }
+  .steps li {
+    display: flex;
+    gap: 14px;
+    padding: 12px 0;
+    border-top: 1px solid rgba(35, 32, 26, 0.1);
+  }
+  .num {
+    flex: none;
+    width: 30px;
+    font-family: var(--serif);
+    font-size: 22px;
+    line-height: 1.1;
+    color: #9a3a3f;
+  }
+  .step-title {
+    display: block;
+    font-family: var(--serif);
+    font-weight: 500;
+    font-size: 20px;
+    line-height: 1.2;
+  }
+  .step-sub {
+    display: block;
+    margin-top: 2px;
+    font-size: 13px;
+    line-height: 1.4;
+    color: rgba(35, 32, 26, 0.68);
+  }
+  .get {
+    margin-top: 18px;
+    padding-top: 18px;
+    border-top: 1px solid rgba(35, 32, 26, 0.1);
+  }
+  .get p {
+    margin-bottom: 12px;
+    font-size: 13px;
+    color: rgba(35, 32, 26, 0.7);
+  }
+  .safe {
+    margin-top: 22px;
+    font-family: var(--serif-text);
+    font-size: 14px;
+    line-height: 1.5;
+    color: rgba(35, 32, 26, 0.7);
+  }
+  .safe a {
+    color: var(--oxblood);
+    text-decoration: underline;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .rays,
+    .star {
+      animation: none;
+    }
+  }
+</style>

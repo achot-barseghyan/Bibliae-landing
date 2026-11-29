@@ -15,3 +15,14 @@ export const CONTACT_EMAIL = 'contact@bibliae.app';
 export const LITURGY_URL = '/liturgie';
 /** Page web du chapelet guidé. */
 export const ROSARY_URL = '/chapelet';
+/**
+ * Lien qui ouvre l'app (schéma bibliae://), utilisé par la page /concours/gagnant.
+ * Passer à true une fois en ligne la version de l'app qui le gère, sinon le bouton mène à une erreur du navigateur.
+ */
+export const APP_LINKS_LIVE = true;
+export const APP_WIN_LINK = 'bibliae://quiz/gagnant';
+/**
+ * App Links Android : empreintes SHA-256 du certificat qui signe l'app (Play Console › Configuration ›
+ * Intégrité de l'application › Certificat de la clé de signature d'application). Vide : /.well-known/assetlinks.json répond 404.
+ */
+export const ANDROID_CERT_SHA256: string[] = [];
