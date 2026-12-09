@@ -1,47 +1,68 @@
 ---
 import { Picture } from 'astro:assets';
 import PhoneFrame from './PhoneFrame.astro';
-import lecture from '../assets/screens/ecran-lecture.png';
-import liturgie from '../assets/screens/ecran-liturgie.png';
-import chapelet from '../assets/screens/ecran-chapelet.png';
-import frise from '../assets/screens/ecran-frise.png';
-import paroisse from '../assets/screens/ecran-paroisse.png';
+import bible from '../assets/screens/app-bible.webp';
+import atlas from '../assets/screens/app-atlas.webp';
+import jour from '../assets/screens/app-jour.webp';
+import chapelet from '../assets/screens/app-chapelet.webp';
+import prieres from '../assets/screens/app-prieres.webp';
+import quiz from '../assets/screens/app-quiz.webp';
+import eglise from '../assets/screens/app-eglise.webp';
+import paroisse from '../assets/screens/app-paroisse.webp';
 
 const steps = [
   {
     num: 'I',
     title: 'La Bible, comme un livre',
-    text: "Toute l'Écriture, de la Genèse à l'Apocalypse, mise en page avec le soin d'une belle édition imprimée. Surlignez, annotez, et reprenez votre lecture là où vous l'avez laissée.",
+    text: 'Les 73 livres, sur le texte de la Bible Crampon de 1923, modernisé. Surlignez en cinq couleurs, notez, gardez vos favoris. Choisissez la police, la taille et le thème de lecture.',
   },
   {
     num: 'II',
-    title: 'La liturgie du jour',
-    text: "Les lectures de la messe et l'office des heures, selon le calendrier de l'Église, avec le saint et la couleur liturgique du jour.",
+    title: "L'Atlas biblique",
+    text: "Onze cartes illustrées, de l'Exode aux voyages de saint Paul. Touchez un lieu pour découvrir son histoire et les récits qui s'y déroulent.",
   },
   {
     num: 'III',
-    title: 'Le chapelet guidé',
-    text: 'Les mystères du jour, grain après grain, avec une courte méditation pour chacun.',
+    title: 'La liturgie du jour',
+    text: "Le temps liturgique, la couleur et le saint du jour, au calendrier ordinaire ou traditionnel. La liturgie des heures, de Matines à Complies, avec les textes de l'AELF.",
   },
   {
     num: 'IV',
-    title: 'Le Compendium',
-    text: "Les saints, la frise de l'histoire sainte et les bases de la foi, pour ceux qui découvrent l'Église comme pour ceux qui veulent approfondir.",
+    title: 'Le chapelet guidé',
+    text: "Priez grain après grain sur l'écran, ou prenez votre chapelet en main. Le mode méditation vous guide pour chaque mystère : se représenter la scène, écouter l'Évangile, contempler en silence, puis dire la dizaine.",
   },
   {
     num: 'V',
+    title: "Les prières de l'Église",
+    text: "Notre Père, Je vous salue Marie, Credo, Acte de contrition : en français, anglais, latin, grec et araméen. La prière du matin et du soir, à l'heure que vous choisissez. Pour 41 situations de vie, un saint qui l'a connue et une prière pour la lui confier.",
+  },
+  {
+    num: 'VI',
+    title: 'Le quiz biblique',
+    text: "Vingt questions chaque jour, les mêmes pour tous, vingt secondes par question, un seul essai. Classement du jour, de la semaine et depuis toujours, et un concours chaque mois. Apprenez par thème, révisez vos erreurs dans le carnet, montez de niveau en niveau jusqu'au jubilé.",
+  },
+  {
+    num: 'VII',
+    title: "L'Église et son histoire",
+    text: "Les grandes figures, les événements illustrés comme la Création, la frise de l'histoire sainte. Dix documents de l'Église expliqués, à commencer par le Catéchisme.",
+  },
+  {
+    num: 'VIII',
     title: 'Trouver une paroisse',
-    text: 'Cherchez par nom, ville ou code postal : chaque paroisse avec ses églises et ses horaires de messe.',
+    text: 'Cherchez par nom, ville ou code postal, ou autour de vous. Chaque paroisse avec ses églises et ses horaires de messe.',
   },
 ];
 
 // bg : couleur du haut de la capture, pour prolonger l'écran sous l'encoche
 const shots = [
-  { src: lecture, bg: '#efe7d3', alt: 'Écran de lecture de Bibliae : Évangile selon saint Jean, chapitre 1' },
-  { src: liturgie, bg: '#1a2628', alt: "Écran Le Jour de Bibliae : cercle de l'année liturgique, saint du jour et couleur liturgique" },
-  { src: chapelet, bg: '#f7f1e2', alt: 'Écran Chapelet de Bibliae : mystères du jour et méditation, grain après grain' },
-  { src: frise, bg: '#101627', alt: "Écran Compendium de Bibliae : frise chronologique de l'histoire sainte" },
-  { src: paroisse, bg: '#101627', alt: 'Écran Paroisses de Bibliae : recherche de paroisse et horaires des messes' },
+  { src: bible, bg: '#f0e8d4', alt: 'Écran de lecture de Bibliae : Jean 1, verset surligné et menu Note, Favori, Partager' },
+  { src: atlas, bg: '#22252f', alt: "Écran Atlas de Bibliae : carte illustrée de la Terre sainte et ses lieux" },
+  { src: jour, bg: '#272443', alt: "Écran Le Jour de Bibliae : cercle de l'année liturgique, saint et couleur du jour" },
+  { src: chapelet, bg: '#111226', alt: 'Écran Chapelet de Bibliae : signe de croix, grain après grain' },
+  { src: prieres, bg: '#7d252a', alt: "Écran Prières de Bibliae : prières de l'Église catholique et leurs langues" },
+  { src: quiz, bg: '#111729', alt: 'Écran Quiz de Bibliae : le quiz du jour et le concours du mois' },
+  { src: eglise, bg: '#f0e8d4', alt: "Écran Église de Bibliae : fiche du Catéchisme de l'Église catholique" },
+  { src: paroisse, bg: '#111226', alt: 'Écran Paroisses de Bibliae : recherche de paroisse par code postal' },
 ];
 ---
 
@@ -79,6 +100,7 @@ const shots = [
                     src={s.src}
                     alt={s.alt}
                     formats={['avif', 'webp']}
+                    fallbackFormat="webp"
                     widths={[280, Math.min(560, s.src.width)]}
                     sizes="(max-width: 399px) 240px, 278px"
                     loading={i === 0 ? 'eager' : 'lazy'}
@@ -110,15 +132,24 @@ const shots = [
     transition: --glow 0.8s;
   }
   .features[data-active='1'] {
-    --glow: rgba(168, 40, 46, 0.26);
-  }
-  .features[data-active='2'] {
-    --glow: rgba(107, 30, 35, 0.28);
-  }
-  .features[data-active='3'] {
     --glow: rgba(181, 137, 46, 0.3);
   }
+  .features[data-active='2'] {
+    --glow: rgba(80, 60, 130, 0.28);
+  }
+  .features[data-active='3'] {
+    --glow: rgba(107, 30, 35, 0.28);
+  }
   .features[data-active='4'] {
+    --glow: rgba(168, 40, 46, 0.26);
+  }
+  .features[data-active='5'] {
+    --glow: rgba(27, 38, 64, 0.32);
+  }
+  .features[data-active='6'] {
+    --glow: rgba(181, 137, 46, 0.3);
+  }
+  .features[data-active='7'] {
     --glow: rgba(107, 30, 35, 0.24);
   }
 

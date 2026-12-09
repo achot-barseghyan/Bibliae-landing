@@ -1,9 +1,14 @@
 ---
 const extras = [
-  { mark: 'i', title: 'Hors ligne', text: "Les textes restent disponibles sans connexion, à l'église comme en voyage." },
-  { mark: 'ii', title: 'Vos annotations', text: 'Surlignages et notes, retrouvés à tout moment et classés par livre.' },
-  { mark: 'iii', title: 'Parcours de lecture', text: 'Lire la Bible en un an, ou un évangile en un mois, à votre rythme.' },
-  { mark: 'iv', title: 'Calendrier liturgique', text: "Les temps, les fêtes et les couleurs de l'année de l'Église." },
+  { mark: 'i', title: 'Le sanctuaire', text: "Le chœur d'une église, touché du doigt. Comparez la messe de 1962 et la messe de Paul VI, objet par objet." },
+  { mark: 'ii', title: 'Fiches événements', text: 'La Création en sept jours, la Nativité. Chaque grand récit raconté en images, avec ce qu\'il dit de la foi.' },
+  { mark: 'iii', title: 'Lexique du chapelet', text: 'Contrition, Salve Regina, Gloria : chaque mot du rosaire expliqué, avec la façon de demander chaque fruit.' },
+  { mark: 'iv', title: 'Le chemin du baptême', text: "De la première demande au jour du baptême : les étapes, les gestes et leur sens, les questions qu'on se pose, avec renvois au Catéchisme." },
+  { mark: 'v', title: 'Versets favoris', text: "Gardez un verset d'un geste pendant la lecture, et retrouvez-les tous rangés au même endroit." },
+  { mark: 'vi', title: 'Les figures bibliques', text: "D'Abel à Ponce Pilate, patriarches, rois et témoins de l'Évangile, chacun avec son portrait et les passages où il apparaît." },
+  { mark: 'vii', title: 'Accessibilité', text: 'Quatre tailles de texte, interlignage large, contraste renforcé, animations réduites.' },
+  { mark: 'viii', title: 'Parcours de lecture', text: "Lire la Bible en un an, ou un évangile en un mois. L'application garde votre progression livre par livre." },
+  { mark: 'ix', title: 'Hors ligne', text: "Les textes restent disponibles sans connexion, à l'église comme en voyage." },
 ];
 ---
 
@@ -12,7 +17,7 @@ const extras = [
   <ul class="grid container">
     {
       extras.map((x, i) => (
-        <li class="cell" data-reveal data-delay={i * 120}>
+        <li class="cell" data-reveal data-delay={(i % 3) * 120}>
           <span class="mark" aria-hidden="true">{x.mark}</span>
           <h3>{x.title}</h3>
           <p>{x.text}</p>
@@ -29,7 +34,7 @@ const extras = [
   }
   .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
     gap: 1px;
     background: rgba(35, 32, 26, 0.18);
     box-shadow: 0 0 0 1px rgba(35, 32, 26, 0.18);
