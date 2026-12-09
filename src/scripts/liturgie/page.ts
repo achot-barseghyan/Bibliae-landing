@@ -1,5 +1,5 @@
 // Page /liturgie : charge le jour (AELF), remplit les sections, pilote le défilement et les liseuses.
-import { getInfo, getMasses, getOffice, HOUR_KEYS, type Info, type Mass, type Office, type Reading } from './aelf';
+import { getInfo, getMasses, getOffice, HOUR_KEYS, segments, type Info, type Mass, type Office, type Reading } from './aelf';
 import { COL, TINT, addDays, iso, liturgicalYear, monday, monthName, parse, roman, title, todayIso, weekdayName, weekdayShort, type Title } from './calendar';
 import { HOURS, nowIndex } from './hours';
 
@@ -17,8 +17,11 @@ function h<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Record<string, 
   return el;
 }
 
-/** Isole ℣ / ℟ dans des spans pour les colorer. */
-const marks = (t: string) => t.split(/([℣℟])/).map((x) => (x === '℣' || x === '℟' ? h('span', { class: 'o-mark' }, x) : x));
+/** Texte d'office : accent tonique souligné, retrait des demi-versets, * / + et ℣ / ℟ colorés. */
+const marks = (t: string) =>
+  segments(t).map(([k, x]) =>
+    k === 'u' ? h('u', {}, x) : k === 'ind' ? h('span', { class: 'o-ind', 'aria-hidden': 'true' }) : k === 'sym' ? h('span', { class: 'o-sym' }, x) : k === 'mark' ? h('span', { class: 'o-mark' }, x) : x,
+  );
 const ant = (cls: string, t: string) => h('p', { class: cls }, h('span', { class: 'o-ant' }, 'Antienne :'), ` ${t}`);
 
 /* ---------- État ---------- */

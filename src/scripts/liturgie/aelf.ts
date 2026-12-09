@@ -84,11 +84,37 @@ const decode = (s: string) =>
     e[0] === '#' ? String.fromCodePoint(e[1].toLowerCase() === 'x' ? parseInt(e.slice(2), 16) : +e.slice(1)) : (ENTITIES[e] ?? m),
   );
 
-/** Paragraphes de texte brut ; les retours à la ligne internes (versets, strophes) sont gardés en « \n ». */
-export function blocks(html: string | null | undefined): string[] {
+// Repères de psalmodie conservés dans le texte brut (caractères à usage privé, jamais affichés tels quels) :
+// accent tonique (<u>…</u> chez l'AELF) et retrait du second demi-verset (« <br />\n   »).
+const U_OPEN = '\uE000';
+const U_CLOSE = '\uE001';
+const INDENT = '\uE002';
+
+export type Seg = ['' | 'u' | 'ind' | 'sym' | 'mark', string];
+
+/** Découpe un paragraphe en segments à afficher : accent tonique, retrait, médiante * / flexe +, ℣ / ℟. */
+export function segments(t: string): Seg[] {
+  const out: Seg[] = [];
+  const re = /\uE000([^\uE001]*)\uE001|\uE002|(^|(?<=\s))[*+†](?=\s|$)|[℣℟]/gm;
+  let last = 0;
+  for (const m of t.matchAll(re)) {
+    if (m.index > last) out.push(['', t.slice(last, m.index)]);
+    const x = m[0];
+    out.push(x[0] === U_OPEN ? ['u', m[1]] : x === INDENT ? ['ind', ''] : x === '℣' || x === '℟' ? ['mark', x] : ['sym', x]);
+    last = m.index + x.length;
+  }
+  if (last < t.length) out.push(['', t.slice(last)]);
+  return out;
+}
+
+/** Paragraphes de texte brut ; les retours à la ligne internes (versets, strophes) sont gardés en « \n ».
+ *  Avec `psalmody`, l'accent tonique et le retrait des demi-versets sont gardés sous forme de repères (voir segments). */
+export function blocks(html: string | null | undefined, psalmody = false): string[] {
   if (!html) return [];
+  let src = html;
+  if (psalmody) src = src.replace(/(<br\s*\/?>)\n[ \t\u00a0]{2,}/gi, `$1${INDENT}`).replace(/<u>/gi, U_OPEN).replace(/<\/u>/gi, U_CLOSE);
   // Les retours à la ligne du source ne comptent pas : seuls <br> et <p> structurent le texte
-  const text = html
+  const text = src
     .replace(/\s*\n\s*/g, ' ')
     .replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, '')
     .replace(/<span[^>]*class="verse_number"[^>]*>[\s\S]*?<\/span>/gi, '')
@@ -101,13 +127,20 @@ export function blocks(html: string | null | undefined): string[] {
     .map((b) =>
       b
         .split('\n')
-        .map((l) => l.replace(/[ \t]+/g, ' ').trim())
+        .map((l) => l.replace(/[ \t]+/g, ' ').replace(/\uE002 /g, INDENT).trim())
         .filter(Boolean)
         .join('\n')
         .replace(/\bR\/\s*/g, '℟ ')
-        .replace(/\bV\/\s*/g, '℣ '),
+        .replace(/\bV\/\s*/g, '℣ ')
+        .trim(),
     )
-    .filter(Boolean);
+    .filter(Boolean)
+    // « R/ <p>texte</p> » (intercessions) : le ℟ isolé rejoint le paragraphe qui le suit
+    .reduce<string[]>((acc, b) => {
+      if (acc.length && /^[℣℟]$/.test(acc[acc.length - 1])) acc[acc.length - 1] += ` ${b}`;
+      else acc.push(b);
+      return acc;
+    }, []);
 }
 
 /** Texte sur une seule ligne (titres, antiennes). */
@@ -174,6 +207,9 @@ function psalmRef(ref: string): [string, string] {
   return ['Psaume', r];
 }
 
+/** Textes de l'office : accent tonique et retraits gardés. */
+const psalter = (html: string | null | undefined) => blocks(html, true);
+
 export async function getOffice(key: HourKey, date: string): Promise<Office> {
   const data = await get<Record<string, RawOffice>>(`${key}/${date}/${ZONE}`);
   const o = data[key] ?? {};
@@ -181,49 +217,49 @@ export async function getOffice(key: HourKey, date: string): Promise<Office> {
   const parts: [string, string][] = [];
   const push = (s: Partial<Step> & { k: string }) => steps.push({ ref: '', ant: '', paras: [], sub: '', ...s });
 
-  const intro = blocks(str(o.introduction));
+  const intro = psalter(str(o.introduction));
   if (intro.length) push({ k: 'Introduction', paras: intro });
 
   const inv = asPsalm(o.psaume_invitatoire);
   if (inv?.texte) {
-    push({ k: 'Invitatoire', ref: `Ps ${inv.reference ?? ''}`.trim(), ant: line(str(o.antienne_invitatoire)), paras: blocks(inv.texte), sub: GLORIA });
+    push({ k: 'Invitatoire', ref: `Ps ${inv.reference ?? ''}`.trim(), ant: line(str(o.antienne_invitatoire)), paras: psalter(inv.texte), sub: GLORIA });
   }
 
   const hymn = asPsalm(o.hymne);
-  if (hymn?.texte) push({ k: 'Hymne', ref: hymn.titre ?? '', paras: blocks(hymn.texte) });
+  if (hymn?.texte) push({ k: 'Hymne', ref: hymn.titre ?? '', paras: psalter(hymn.texte) });
 
   for (const i of [1, 2, 3]) {
     const ps = asPsalm(o[`psaume_${i}`]);
     if (!ps?.texte) continue;
     const [k, ref] = psalmRef(ps.reference ?? '');
     parts.push([k, ref]);
-    push({ k, ref, ant: line(str(o[`antienne_${i}`])), paras: blocks(ps.texte), sub: GLORIA });
+    push({ k, ref, ant: line(str(o[`antienne_${i}`])), paras: psalter(ps.texte), sub: GLORIA });
   }
 
   // Office des lectures
-  if (o.verset_psaume) push({ k: 'Verset', paras: blocks(str(o.verset_psaume)) });
+  if (o.verset_psaume) push({ k: 'Verset', paras: psalter(str(o.verset_psaume)) });
   const reading = asPsalm(o.lecture);
   if (reading?.texte) {
     parts.push(['Lecture biblique', reading.reference ?? '']);
-    push({ k: 'Lecture', ref: [reading.reference, reading.titre].filter(Boolean).join(' · '), paras: blocks(reading.texte) });
+    push({ k: 'Lecture', ref: [reading.reference, reading.titre].filter(Boolean).join(' · '), paras: psalter(reading.texte) });
   }
-  if (o.repons_lecture) push({ k: 'Répons', paras: blocks(str(o.repons_lecture)) });
+  if (o.repons_lecture) push({ k: 'Répons', paras: psalter(str(o.repons_lecture)) });
   if (o.texte_patristique) {
     const title = line(str(o.titre_patristique));
     parts.push(['Lecture patristique', title.length > 42 ? title.slice(0, 40).trim() + '…' : title]);
-    push({ k: 'Lecture patristique', ref: title, paras: blocks(str(o.texte_patristique)) });
+    push({ k: 'Lecture patristique', ref: title, paras: psalter(str(o.texte_patristique)) });
   }
-  if (o.repons_patristique) push({ k: 'Répons', paras: blocks(str(o.repons_patristique)) });
+  if (o.repons_patristique) push({ k: 'Répons', paras: psalter(str(o.repons_patristique)) });
   const teDeum = asPsalm(o.te_deum);
-  if (teDeum?.texte) push({ k: 'Te Deum', paras: blocks(teDeum.texte) });
+  if (teDeum?.texte) push({ k: 'Te Deum', paras: psalter(teDeum.texte) });
 
   // Parole de Dieu (laudes, heures du jour, vêpres, complies)
   const pericope = asPsalm(o.pericope);
   if (pericope?.texte) {
     if (parts.length < 4) parts.push(['Lecture brève', pericope.reference ?? '']);
-    push({ k: 'Parole de Dieu', ref: pericope.reference ?? '', paras: blocks(pericope.texte) });
+    push({ k: 'Parole de Dieu', ref: pericope.reference ?? '', paras: psalter(pericope.texte) });
   }
-  if (o.repons) push({ k: 'Répons', paras: blocks(str(o.repons)) });
+  if (o.repons) push({ k: 'Répons', paras: psalter(str(o.repons)) });
 
   const canticles: [string, string, string][] = [
     ['cantique_zacharie', 'antienne_zacharie', 'Benedictus'],
@@ -236,15 +272,15 @@ export async function getOffice(key: HourKey, date: string): Promise<Office> {
     const ref = `${name} · ${c.reference ?? ''}`.trim();
     if (parts.length >= 4) parts.pop();
     parts.push(['Cantique', ref]);
-    push({ k: c.titre || `Cantique · ${name}`, ref: c.reference ?? '', ant: line(str(o[ak])), paras: blocks(c.texte), sub: GLORIA });
+    push({ k: c.titre || `Cantique · ${name}`, ref: c.reference ?? '', ant: line(str(o[ak])), paras: psalter(c.texte), sub: GLORIA });
   }
 
-  if (o.intercession) push({ k: 'Intercession', paras: blocks(str(o.intercession)) });
+  if (o.intercession) push({ k: 'Intercession', paras: psalter(str(o.intercession)) });
   if (o.notre_pere) push({ k: 'Notre Père', paras: [PATER] });
-  if (o.oraison) push({ k: 'Oraison', paras: blocks(str(o.oraison)) });
-  if (o.benediction) push({ k: 'Bénédiction', paras: blocks(str(o.benediction)) });
+  if (o.oraison) push({ k: 'Oraison', paras: psalter(str(o.oraison)) });
+  if (o.benediction) push({ k: 'Bénédiction', paras: psalter(str(o.benediction)) });
   const marian = asPsalm(o.hymne_mariale);
-  if (marian?.texte) push({ k: 'Antienne mariale', ref: marian.titre ?? '', paras: blocks(marian.texte) });
+  if (marian?.texte) push({ k: 'Antienne mariale', ref: marian.titre ?? '', paras: psalter(marian.texte) });
 
   return { parts: parts.slice(0, 4), steps };
 }

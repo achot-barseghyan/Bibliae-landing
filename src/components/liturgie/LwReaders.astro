@@ -731,6 +731,19 @@ const sky = stars(77, 70, 100);
     color: var(--night-gold);
     text-wrap: balance;
   }
+  .o-step :global(u),
+  .o-full :global(u) {
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.16em;
+    text-decoration-color: var(--night-oxblood);
+  }
+  .o-step :global(.o-ind),
+  .o-full :global(.o-ind) {
+    display: inline-block;
+    width: 1.4em;
+  }
+  .o-step :global(.o-sym),
+  .o-full :global(.o-sym),
   .o-step :global(.o-mark),
   .o-full :global(.o-mark),
   .o-step :global(.o-ant),
