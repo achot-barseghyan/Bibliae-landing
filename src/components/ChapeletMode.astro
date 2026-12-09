@@ -1,0 +1,80 @@
+---
+// Bascule entre les deux façons de prier le chapelet : à l'écran, grain après grain (/chapelet),
+// ou chapelet physique en main, avec un guide de méditation (/chapelet/mediter).
+import { ROSARY_URL } from '../config';
+
+interface Props {
+  current: 'chapelet' | 'mediter';
+}
+const { current } = Astro.props;
+const modes = [
+  { k: 'chapelet', href: ROSARY_URL, label: 'Avec le chapelet', short: 'Chapelet' },
+  { k: 'mediter', href: `${ROSARY_URL}/mediter`, label: 'Méditation', short: 'Méditer' },
+] as const;
+---
+
+<div class="cm" role="group" aria-label="Mode du chapelet">
+  {
+    modes.map((m) => {
+      const Tag = m.k === current ? 'span' : 'a';
+      return (
+        <Tag class:list={['cm-tab', { 'is-on': m.k === current }]} href={m.k === current ? undefined : m.href} aria-current={m.k === current ? 'page' : undefined}>
+          {m.k === 'chapelet' ? (
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><circle cx="7" cy="5.5" r="4.2" /><path d="M7 9.7v3.5M5.4 11.5h3.2" /></svg>
+          ) : (
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M2 3.2c1.8-.8 3.5-.8 5 .4 1.5-1.2 3.2-1.2 5-.4v8c-1.8-.8-3.5-.8-5 .4-1.5-1.2-3.2-1.2-5-.4z" /><path d="M7 3.6v8" /></svg>
+          )}
+          <span class="cm-long">{m.label}</span>
+          <span class="cm-short">{m.short}</span>
+        </Tag>
+      );
+    })
+  }
+</div>
+
+<style>
+  .cm {
+    display: flex;
+    padding: 3px;
+    border-radius: 22px;
+    box-shadow: inset 0 0 0 0.5px rgba(226, 190, 110, 0.5);
+  }
+  .cm-tab {
+    min-height: 36px;
+    padding: 0 15px;
+    border-radius: 19px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    color: rgba(247, 241, 227, 0.7);
+    transition:
+      color 0.3s,
+      background 0.3s;
+  }
+  a.cm-tab:hover {
+    color: var(--paper-light);
+    background: rgba(226, 190, 110, 0.1);
+  }
+  .cm-tab.is-on {
+    background: var(--gold-light);
+    color: var(--ink-dark);
+  }
+  .cm-short {
+    display: none;
+  }
+  @media (max-width: 479px) {
+    .cm-tab {
+      padding: 0 12px;
+      gap: 6px;
+    }
+    .cm-long {
+      display: none;
+    }
+    .cm-short {
+      display: inline;
+    }
+  }
+</style>

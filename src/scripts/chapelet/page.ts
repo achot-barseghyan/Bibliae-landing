@@ -155,6 +155,7 @@ function render() {
   $('[data-badge]').textContent = st.d === -1 ? 'Ouverture' : st.d === 5 ? 'Conclusion' : `Dizaine ${ROMAN[st.d]}`;
   $('[data-title]').textContent = title;
   paras(body);
+  $('.ch-pray-body').scrollTop = 0;
   const fruitEl = $('[data-fruit]');
   fruitEl.hidden = !fruit;
   $('[data-fruit-v]').textContent = fruit ?? '';
