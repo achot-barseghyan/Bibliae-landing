@@ -2,9 +2,9 @@
 title: Politique de confidentialité
 eyebrow: Bibliae · Informations légales
 description: "Comment l'application Bibliae utilise et protège vos données : notes sur l'appareil, pas de publicité, pas de vente de données."
-updated: 9 octobre 2026
-updatedISO: '2026-10-09'
-intro: Bibliae est une application de lecture de la Bible et de prière. Elle fonctionne sans compte et garde vos notes sur votre appareil. Cette page explique précisément quelles données sont utilisées, pourquoi, et comment les supprimer.
+updated: 10 décembre 2026
+updatedISO: '2026-12-10'
+intro: Bibliae est une application de lecture de la Bible et de prière. Elle fonctionne sans compte, sauf pour le quiz biblique, qui est facultatif, et garde vos notes sur votre appareil. Cette page explique précisément quelles données sont utilisées, pourquoi, et comment les supprimer.
 glance:
   - icon: check
     title: Sur votre appareil
@@ -41,7 +41,12 @@ Nous ne collectons que ce qui est nécessaire au fonctionnement des fonctionnali
 | Données techniques (adresse IP, modèle d'appareil, version de l'app) | Sécurité et bon fonctionnement du service | Journaux de notre hébergeur et des services appelés | 30 jours chez notre hébergeur |
 | Jeton de notification (si vous les activez) | Vous envoyer le saint du jour ou un rappel de prière | Service de notifications Apple / Google | Jusqu'à désactivation |
 | Rapports de plantage anonymes (si un outil est utilisé) | Corriger les erreurs | Nom de l'outil | 90 jours |
-| Formulaire de contact du site (nom, courriel, message) | Vous répondre | Transmis par Resend à notre boîte de réception | Le temps de traiter votre demande, 3 ans au plus |
+| Compte du quiz, si vous en créez un (pseudo, adresse e-mail, mot de passe chiffré, médaillon) | Vous identifier, confirmer votre adresse, réinitialiser votre mot de passe, afficher votre pseudo dans les classements | Notre serveur (OVHcloud, France) ; e-mails envoyés par Brevo | Jusqu'à la suppression du compte |
+| Parties du quiz (réponses, temps de réponse, scores, niveau) | Calculer vos scores, votre progression et les classements | Notre serveur (OVHcloud, France) | Jusqu'à la suppression du compte |
+| Signalement d'une question du quiz (pseudo, question, réponse donnée, motif, remarque) | Corriger les erreurs du quiz | Notre serveur (OVHcloud, France) | Conservé après la suppression du compte, sans lien avec lui, avec le pseudo seul |
+| Concours du mois, si vous gagnez (nom, adresse postale, téléphone) | Vous envoyer votre lot | Notre serveur (OVHcloud, France) et le transporteur du colis | Jusqu'à la suppression du compte ; le pseudo et le score du gagnant restent dans l'historique du concours |
+| Formulaire de contact du site (nom, courriel, message) | Vous répondre | Transmis par Brevo à notre boîte de réception | Le temps de traiter votre demande, 3 ans au plus |
+| Inscription au test Android du site (prénom, adresse du compte Google, appareil) | Vous inviter au test fermé Google Play et vous prévenir de la sortie | Notre serveur (OVHcloud, France), la liste des testeurs de la Google Play Console, et une alerte transmise par Brevo à notre boîte de réception | Jusqu'à la sortie de Bibliae sur Google Play, puis supprimée ; plus tôt si vous nous le demandez |
 
 ## 3. Ce que nous ne faisons pas
 
@@ -65,8 +70,11 @@ Chaque autorisation est demandée **au moment où vous utilisez la fonctionnalit
 Nous faisons appel à quelques prestataires, uniquement pour faire fonctionner le service. Ils n'ont pas le droit d'utiliser vos données pour leur propre compte.
 
 - **Hébergement de notre serveur** : Vercel Inc. (États-Unis), certifiée au Data Privacy Framework UE–États-Unis.
-- **Envoi des messages du formulaire de contact** : Resend (États-Unis). Seuls votre nom, votre courriel et votre message lui sont transmis, pour nous les acheminer.
-- **Protection du formulaire de contact contre les robots** : Cloudflare Turnstile (Cloudflare, Inc., États-Unis), certifiée au Data Privacy Framework UE–États-Unis. Sur la page de contact uniquement, il analyse des données techniques du navigateur (dont l'adresse IP) pour distinguer un humain d'un robot, sans cookie publicitaire ni pistage.
+- **Hébergement du serveur de l'application** (comptes du quiz, inscriptions au test Android) : OVHcloud (OVH SAS, France), sur des serveurs situés en France.
+- **Envoi des messages du formulaire de contact** : Brevo (France). Seuls votre nom, votre courriel et votre message lui sont transmis, pour nous les acheminer. Brevo achemine aussi l'alerte d'inscription au test Android (prénom, adresse, appareil) et les e-mails du quiz (code de confirmation, mot de passe oublié, concours), avec votre pseudo et votre adresse.
+- **Envoi du lot du concours** : La Poste (Colissimo, France). Seuls le nom, l'adresse postale et le téléphone du gagnant lui sont transmis.
+- **Test fermé Android** : Google (Google Play Console). Si vous vous inscrivez comme testeur, nous ajoutons l'adresse de votre compte Google à la liste des testeurs, pour que le Play Store vous donne accès à l'application.
+- **Protection du formulaire de contact contre les robots** : Cloudflare Turnstile (Cloudflare, Inc., États-Unis), certifiée au Data Privacy Framework UE–États-Unis. Sur la page de contact et le formulaire d'inscription au test Android uniquement, il analyse des données techniques du navigateur (dont l'adresse IP) pour distinguer un humain d'un robot, sans cookie publicitaire ni pistage.
 - **Textes liturgiques** : AELF (api.aelf.org) et CatéGPT (categpt.chat). Seule la date demandée leur est transmise.
 - **Paroisses** : open-church.io. **Adresses et géolocalisation** : Base Adresse Nationale (api-adresse.data.gouv.fr, service de l'État français). Seuls le texte recherché ou la position, au moment de la recherche, leur sont transmis, jamais votre identité.
 - **Notifications** : Apple Push Notification service et Firebase Cloud Messaging (Google), si vous activez les notifications.
@@ -88,7 +96,9 @@ Vos données locales (notes, surlignages, progression) restent tant que vous les
 
 ### Compte et suppression de compte
 
-Bibliae **ne demande pas de créer de compte**. Si un compte est ajouté plus tard (synchronisation entre appareils), il pourra être supprimé à tout moment dans l'application, Réglages › Compte › Supprimer mon compte, et depuis la page web bibliae.app/supprimer-mon-compte. Toutes les données liées au compte seront effacées définitivement sous 30 jours ; un compte n'est jamais simplement désactivé.
+Un compte n'est nécessaire que pour le quiz biblique. Le reste de l'application fonctionne sans compte.
+
+Vous pouvez supprimer votre compte à tout moment dans l'application (**Quiz › Supprimer mon compte**), sur la page web [bibliae.app/supprimer-mon-compte](/supprimer-mon-compte), ou en écrivant à [privacy@bibliae.app](mailto:privacy@bibliae.app) depuis l'adresse du compte. La suppression est immédiate et définitive : compte, parties, scores et adresse postale sont effacés ; un compte n'est jamais simplement désactivé. Restent seulement, sans lien avec le compte : le pseudo et le score d'un gagnant dans l'historique du concours, et le pseudo sur les signalements de questions envoyés.
 
 ## 8. Vos droits
 
@@ -100,7 +110,7 @@ Vous pouvez aussi adresser une réclamation à la CNIL : [www.cnil.fr](https://w
 
 ## 9. Base légale
 
-- **Exécution du service** que vous demandez : affichage des textes, recherche de paroisses.
+- **Exécution du service** que vous demandez : affichage des textes, recherche de paroisses, compte et parties du quiz, envoi du lot du concours.
 - **Consentement** : localisation et notifications, que vous pouvez retirer à tout moment dans les réglages du téléphone.
 - **Intérêt légitime** : sécurité du service et journaux techniques.
 

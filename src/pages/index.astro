@@ -7,9 +7,11 @@ import Liturgy from '../components/Liturgy.astro';
 import Features from '../components/Features.astro';
 import Extras from '../components/Extras.astro';
 import Verse from '../components/Verse.astro';
+import Testers from '../components/Testers.astro';
 import FinalCta from '../components/FinalCta.astro';
 import Footer from '../components/Footer.astro';
 import ChapeletPopup from '../components/ChapeletPopup.astro';
+import { TESTERS } from '../config';
 ---
 
 <Base appSchema>
@@ -21,6 +23,7 @@ import ChapeletPopup from '../components/ChapeletPopup.astro';
     <Features />
     <Extras />
     <Verse />
+    {TESTERS.open && <Testers />}
     <FinalCta />
   </main>
   <Footer />

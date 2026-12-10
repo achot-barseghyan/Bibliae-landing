@@ -2,9 +2,9 @@
 title: Privacy Policy
 eyebrow: Bibliae · Legal
 description: 'How the Bibliae app uses and protects your data: notes stay on your device, no ads, no data sales.'
-updated: October 9, 2026
-updatedISO: '2026-10-09'
-intro: Bibliae is an app for reading the Bible and praying. It works without an account and keeps your notes on your device. This page explains exactly which data is used, why, and how to delete it.
+updated: December 10, 2026
+updatedISO: '2026-12-10'
+intro: Bibliae is an app for reading the Bible and praying. It works without an account, except for the optional Bible quiz, and keeps your notes on your device. This page explains exactly which data is used, why, and how to delete it.
 glance:
   - icon: check
     title: On your device
@@ -41,7 +41,12 @@ We only process what is needed for the features you use.
 | Technical data (IP address, device model, app version) | Security and reliable operation | Logs of our host and the services called | 30 days at our host |
 | Push token (if you enable notifications) | Send the saint of the day or prayer reminders | Apple / Google notification services | Until you turn them off |
 | Anonymous crash reports (if a tool is used) | Fix bugs | Tool name | 90 days |
-| Website contact form (name, email, message) | Reply to you | Delivered by Resend to our inbox | As long as needed to handle your request, 3 years at most |
+| Quiz account, if you create one (username, email address, hashed password, medallion) | Identify you, confirm your address, reset your password, show your username in the leaderboards | Our server (OVHcloud, France); emails sent by Brevo | Until you delete the account |
+| Quiz games (answers, response times, scores, level) | Calculate your scores, progress and the leaderboards | Our server (OVHcloud, France) | Until you delete the account |
+| Quiz question report (username, question, answer given, reason, comment) | Fix mistakes in the quiz | Our server (OVHcloud, France) | Kept after the account is deleted, unlinked from it, with the username only |
+| Monthly contest, if you win (name, postal address, phone) | Send you your prize | Our server (OVHcloud, France) and the parcel carrier | Until you delete the account; the winner's username and score stay in the contest history |
+| Website contact form (name, email, message) | Reply to you | Delivered by Brevo to our inbox | As long as needed to handle your request, 3 years at most |
+| Android test sign-up on the website (first name, Google account email, device) | Invite you to the Google Play closed test and tell you when the app is released | Our server (OVHcloud, France), the testers list in the Google Play Console, and an alert delivered by Brevo to our inbox | Until Bibliae is released on Google Play, then deleted; sooner if you ask us |
 
 ## 3. What we don't do
 
@@ -65,8 +70,11 @@ Each permission is requested **when you use the related feature**, after a scree
 We use a few service providers only to run the service. They may not use your data for their own purposes.
 
 - **Server hosting**: Vercel Inc. (United States), certified under the EU–U.S. Data Privacy Framework.
-- **Contact form delivery**: Resend (United States). Only your name, email and message are sent to it, to deliver them to us.
-- **Contact form spam protection**: Cloudflare Turnstile (Cloudflare, Inc., United States), certified under the EU–U.S. Data Privacy Framework. On the contact page only, it checks technical browser data (including your IP address) to tell humans from bots, without advertising cookies or tracking.
+- **App server hosting** (quiz accounts, Android test sign-ups): OVHcloud (OVH SAS, France), on servers located in France.
+- **Contact form delivery**: Brevo (France). Only your name, email and message are sent to it, to deliver them to us. Brevo also delivers the Android test sign-up alert (first name, email, device) and the quiz emails (confirmation code, password reset, contest), with your username and address.
+- **Contest prize delivery**: La Poste (Colissimo, France). Only the winner's name, postal address and phone are sent to it.
+- **Android closed test**: Google (Google Play Console). If you sign up as a tester, we add your Google account email to the testers list so the Play Store gives you access to the app.
+- **Contact form spam protection**: Cloudflare Turnstile (Cloudflare, Inc., United States), certified under the EU–U.S. Data Privacy Framework. On the contact page and the Android test sign-up form only, it checks technical browser data (including your IP address) to tell humans from bots, without advertising cookies or tracking.
 - **Liturgical texts**: AELF (api.aelf.org) and CatéGPT (categpt.chat). Only the requested date is sent.
 - **Parishes**: open-church.io. **Addresses and geolocation**: Base Adresse Nationale (api-adresse.data.gouv.fr, a French government service). Only the search text or your position at the time of the search is sent, never your identity.
 - **Notifications**: Apple Push Notification service and Firebase Cloud Messaging (Google), if you enable notifications.
@@ -88,7 +96,9 @@ Your local data (notes, highlights, progress) stays as long as you keep it. To e
 
 ### Account and account deletion
 
-Bibliae **does not require an account**. If an account is added later (sync across devices), it can be deleted at any time in the app, Settings › Account › Delete my account, and from the web page bibliae.app/delete-account. All data linked to the account will be permanently deleted within 30 days; an account is never merely deactivated.
+An account is only needed for the Bible quiz. The rest of the app works without one.
+
+You can delete your account at any time in the app (**Quiz › Delete my account**), on the web page [bibliae.app/en/delete-account](/en/delete-account), or by emailing [privacy@bibliae.app](mailto:privacy@bibliae.app) from the account's address. Deletion is immediate and permanent: account, games, scores and postal address are erased; an account is never merely deactivated. Only these remain, unlinked from the account: a winner's username and score in the contest history, and the username on question reports already sent.
 
 ## 8. Your rights
 
@@ -100,7 +110,7 @@ You can also lodge a complaint with your data protection authority; in France, t
 
 ## 9. Legal basis
 
-- **Performance of the service** you request: displaying texts, searching parishes.
+- **Performance of the service** you request: displaying texts, searching parishes, quiz account and games, sending the contest prize.
 - **Consent**: location and notifications, which you can withdraw at any time in your phone settings.
 - **Legitimate interest**: service security and technical logs.
 

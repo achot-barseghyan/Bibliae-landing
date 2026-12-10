@@ -1,8 +1,9 @@
 // Formulaire de contact : seule route rendue côté serveur (fonction Vercel).
-// Reçoit le message, le valide et l'envoie à CONTACT_EMAIL via l'API Resend.
+// Reçoit le message, le valide et l'envoie à CONTACT_EMAIL via l'API transactionnelle de Brevo.
 import type { APIRoute } from 'astro';
-import { RESEND_API_KEY, CONTACT_FROM, TURNSTILE_SECRET_KEY } from 'astro:env/server';
+import { BREVO_API_KEY, CONTACT_FROM } from 'astro:env/server';
 import { CONTACT_EMAIL } from '../../config';
+import { human, clientIp } from '../../lib/turnstile';
 
 export const prerender = false;
 
@@ -16,26 +17,13 @@ const TOPICS: Record<string, string> = {
 const EMAIL_RE = /^\S+@\S+\.\S+$/;
 const MAX = 2000;
 
-type Result = { ok: true } | { ok: false; error: 'email' | 'short' | 'invalid' | 'captcha' | 'server' };
+/** « Bibliae <formulaire@bibliae.app> » → { name, email } (format attendu par Brevo). */
+const sender = (from: string) => {
+  const m = from.match(/^\s*(.*?)\s*<([^>]+)>\s*$/);
+  return m ? { name: m[1] || undefined, email: m[2].trim() } : { email: from.trim() };
+};
 
-/** Vérifie le jeton Cloudflare Turnstile. Sans clé secrète configurée, la vérification est ignorée. */
-async function human(token: string, ip: string | null) {
-  if (!TURNSTILE_SECRET_KEY) {
-    console.warn('[contact] TURNSTILE_SECRET_KEY manquante : formulaire sans anti-robots');
-    return true;
-  }
-  if (!token || token.length > 2048) return false;
-  const body = new URLSearchParams({ secret: TURNSTILE_SECRET_KEY, response: token });
-  if (ip) body.set('remoteip', ip);
-  const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body }).catch((e) => {
-    console.error('[contact] Turnstile injoignable', e);
-    return null;
-  });
-  if (!res?.ok) return false;
-  const out = (await res.json().catch(() => null)) as { success?: boolean; 'error-codes'?: string[] } | null;
-  if (!out?.success) console.warn('[contact] Turnstile refusé', out?.['error-codes']);
-  return !!out?.success;
-}
+type Result = { ok: true } | { ok: false; error: 'email' | 'short' | 'invalid' | 'captcha' | 'server' };
 
 export const POST: APIRoute = async ({ request, url }) => {
   const isJson = !!request.headers.get('content-type')?.includes('application/json');
@@ -75,31 +63,30 @@ export const POST: APIRoute = async ({ request, url }) => {
   if (message.length > MAX) return reply({ ok: false, error: 'invalid' }, 422);
 
   // Anti-robots, vérifié en dernier : le jeton n'est valable qu'une fois
-  const ip = request.headers.get('x-real-ip') ?? request.headers.get('x-forwarded-for')?.split(',')[0].trim() ?? null;
-  if (!(await human(str('cf-turnstile-response'), ip))) return reply({ ok: false, error: 'captcha' }, 403);
+  if (!(await human(str('cf-turnstile-response'), clientIp(request), 'contact'))) return reply({ ok: false, error: 'captcha' }, 403);
 
-  if (!RESEND_API_KEY) {
-    console.error('[contact] RESEND_API_KEY manquante');
+  if (!BREVO_API_KEY) {
+    console.error('[contact] BREVO_API_KEY manquante');
     return reply({ ok: false, error: 'server' }, 500);
   }
 
-  const res = await fetch('https://api.resend.com/emails', {
+  const res = await fetch('https://api.brevo.com/v3/smtp/email', {
     method: 'POST',
-    headers: { Authorization: `Bearer ${RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+    headers: { 'api-key': BREVO_API_KEY, 'Content-Type': 'application/json', Accept: 'application/json' },
     body: JSON.stringify({
-      from: CONTACT_FROM,
-      to: [CONTACT_EMAIL],
-      reply_to: email,
+      sender: sender(CONTACT_FROM),
+      to: [{ email: CONTACT_EMAIL }],
+      replyTo: name ? { email, name } : { email },
       subject: `[Bibliae] ${topic}${lang === 'en' ? ' (EN)' : ''}`,
-      text: `${message}\n\n— ${name || 'Sans nom'} · ${email}\nPage : ${lang === 'en' ? '/en/contact' : '/contact'}`,
+      textContent: `${message}\n\n— ${name || 'Sans nom'} · ${email}\nPage : ${lang === 'en' ? '/en/contact' : '/contact'}`,
     }),
   }).catch((e) => {
-    console.error('[contact] Resend injoignable', e);
+    console.error('[contact] Brevo injoignable', e);
     return null;
   });
 
   if (!res?.ok) {
-    if (res) console.error('[contact] Resend', res.status, await res.text());
+    if (res) console.error('[contact] Brevo', res.status, await res.text());
     return reply({ ok: false, error: 'server' }, 502);
   }
   return reply({ ok: true });

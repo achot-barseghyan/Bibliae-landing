@@ -6,7 +6,7 @@ import vercel from '@astrojs/vercel';
 export default defineConfig({
   site: 'https://bibliae.app',
   trailingSlash: 'ignore',
-  // Tout reste statique, sauf /api/contact et les pages /liturgie (textes du jour rendus pour Google, cache jusqu'à minuit)
+  // Tout reste statique, sauf /api/contact, /api/testeurs et les pages /liturgie (textes du jour rendus pour Google, cache jusqu'à minuit)
   adapter: vercel(),
   integrations: [
     sitemap({
@@ -25,12 +25,17 @@ export default defineConfig({
   build: { inlineStylesheets: 'auto' },
   env: {
     schema: {
-      // Formulaire de contact : clé API Resend et expéditeur (domaine vérifié chez Resend)
-      RESEND_API_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
+      // Formulaire de contact : clé API Brevo (xkeysib-…) et expéditeur (domaine vérifié chez Brevo)
+      BREVO_API_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
       CONTACT_FROM: envField.string({ context: 'server', access: 'secret', default: 'Bibliae <formulaire@bibliae.app>' }),
       // Anti-robots du formulaire : Cloudflare Turnstile (clé du site publique, clé secrète vérifiée côté serveur)
       PUBLIC_TURNSTILE_SITE_KEY: envField.string({ context: 'client', access: 'public', optional: true }),
       TURNSTILE_SECRET_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
+      // Inscription des testeurs Android : API de l'app (table testers) et clé partagée (SITE_API_KEY côté API)
+      // Page /supprimer-mon-compte : API de l'app appelée depuis le navigateur (connexion puis suppression du compte)
+      PUBLIC_QUIZ_API_URL: envField.string({ context: 'client', access: 'public', default: 'https://api.bibliae.app' }),
+      TESTERS_API_URL: envField.string({ context: 'server', access: 'secret', default: 'https://api.bibliae.app' }),
+      TESTERS_API_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
     },
   },
 });

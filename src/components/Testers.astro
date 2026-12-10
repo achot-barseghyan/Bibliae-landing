@@ -1,0 +1,576 @@
+---
+import { PUBLIC_TURNSTILE_SITE_KEY } from 'astro:env/client';
+import { TESTERS } from '../config';
+
+// Places prises : chargées depuis l'API de l'app au chargement de la page (/api/testeurs)
+const { seats } = TESTERS;
+const NUM = ['I', 'II', 'III', 'IV'];
+const rules = [
+  'Un téléphone ou une tablette Android.',
+  "L'adresse e-mail de votre compte Google, celle du Play Store.",
+  "Garder l'application installée 14 jours, sans quitter le test.",
+  "L'ouvrir de temps en temps et nous signaler ce qui ne va pas.",
+];
+const next = [
+  'Vous recevez par e-mail le lien du test, sous quelques jours.',
+  'Vous ouvrez le lien avec le même compte Google et touchez « Devenir testeur ».',
+  'Vous installez Bibliae depuis le Play Store.',
+  "Vous gardez l'application 14 jours et nous dites ce que vous en pensez.",
+];
+---
+
+<section id="testeurs" class="testers" aria-labelledby="testeurs-title">
+  <div class="grid">
+    <div>
+      <div class="kicker" data-reveal>Test Android · {seats} places</div>
+      <h2 id="testeurs-title" data-reveal data-delay="120">Aidez Bibliae à arriver <em>sur Google Play.</em></h2>
+      <p class="lead" data-reveal data-delay="220">
+        Avant de publier une nouvelle application, Google demande un test fermé : au moins 12 testeurs inscrits pendant 14 jours de suite. Nous ouvrons {seats} places pour garder de la marge.
+      </p>
+      <ol class="steps" data-reveal data-delay="320">
+        {rules.map((r, i) => <li><span class="num">{NUM[i]}</span><span>{r}</span></li>)}
+      </ol>
+      <div class="seats" data-reveal data-delay="420" data-seats>
+        <div class="dots" aria-hidden="true" data-dots>
+          {Array.from({ length: seats }, () => <span class="seat" />)}
+        </div>
+        <p class="seats-label" aria-live="polite" data-seats-label>{seats} places</p>
+      </div>
+    </div>
+
+    <div class="card" data-reveal data-delay="200">
+      <div class="panel" data-full hidden>
+        <h3>Les <span data-full-seats>{seats}</span> places sont prises.</h3>
+        <p class="full-text">Merci à tous ceux qui se sont inscrits. Bibliae arrive sur Google Play dès la fin du test.</p>
+      </div>
+            <form
+              class="form"
+              method="post"
+              action="/api/testeurs"
+              novalidate
+              data-testers
+              data-err-name="Indiquez votre prénom."
+              data-err-email="Cette adresse e-mail n'est pas valide."
+              data-err-stay="Le test compte seulement si vous restez inscrit 14 jours. Cochez la première case."
+              data-err-consent="Nous avons besoin de votre accord pour vous envoyer l'invitation."
+              data-err-captcha="Vérification anti-robots en cours. Réessayez dans un instant."
+              data-err-full="Les places viennent d'être prises. Merci de votre intérêt."
+              data-err-server="L'inscription n'a pas pu être envoyée. Réessayez dans un moment."
+              data-sending="Envoi…">
+              <h3>Devenir testeur</h3>
+              <div class="field">
+                <label for="t-prenom">Prénom</label>
+                <input id="t-prenom" name="prenom" type="text" autocomplete="given-name" maxlength="100" required aria-describedby="t-erreur" />
+              </div>
+              <div class="field">
+                <label for="t-mail">E-mail du compte Google</label>
+                <input id="t-mail" name="courriel" type="email" autocomplete="email" placeholder="prenom@gmail.com" maxlength="254" required aria-describedby="t-mail-aide t-erreur" />
+                <span id="t-mail-aide" class="help">L'adresse avec laquelle vous vous connectez au Play Store. Sinon, l'invitation ne marchera pas.</span>
+              </div>
+              <fieldset class="devices">
+                <legend>Appareil</legend>
+                <div class="pills">
+                  <label class="pill"><input class="sr-only" type="radio" name="appareil" value="tel" checked /><span>Téléphone</span></label>
+                  <label class="pill"><input class="sr-only" type="radio" name="appareil" value="tab" /><span>Tablette</span></label>
+                </div>
+              </fieldset>
+              <label class="check"><input type="checkbox" name="engagement" value="1" data-stay />Je reste inscrit au test pendant 14 jours, sans désinstaller l'application.</label>
+              <label class="check"><input type="checkbox" name="accord" value="1" data-consent />J'accepte que Bibliae utilise mon adresse pour m'inviter au test et me prévenir de la sortie. Rien d'autre.</label>
+
+              <!-- Pot de miel anti-robots : invisible et ignoré par les humains -->
+              <label class="hp" aria-hidden="true">Site<input name="site" tabindex="-1" autocomplete="off" /></label>
+              {PUBLIC_TURNSTILE_SITE_KEY && <div class="cf-turnstile" data-sitekey={PUBLIC_TURNSTILE_SITE_KEY} data-language="fr" data-theme="light" data-size="flexible" data-appearance="interaction-only" data-captcha />}
+
+              <p id="t-erreur" class="error" role="alert" data-error></p>
+              <p class="error nojs-error" id="testeurs-erreur">L'inscription n'a pas pu être envoyée. Vérifiez les champs et les deux cases, puis réessayez.</p>
+              <button class="submit" type="submit" data-submit>Je deviens testeur</button>
+              <p class="note">Gratuit. Votre adresse n'est ni vendue ni partagée.</p>
+            </form>
+
+            <div class="panel done" id="testeurs-merci" data-done tabindex="-1">
+              <div class="check-disc" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#F7F1E3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              </div>
+              <h3>
+                Merci<span data-done-name></span>. <em>Votre place est réservée.</em>
+              </h3>
+              <ol class="steps small">
+                {next.map((t, i) => <li><span class="num">{NUM[i]}</span><span>{t}</span></li>)}
+              </ol>
+              <p class="note left" data-done-mail hidden></p>
+            </div>
+    </div>
+  </div>
+  {PUBLIC_TURNSTILE_SITE_KEY && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
+</section>
+
+<script>
+  const KEY = 'bibliae-testeur';
+  const form = document.querySelector<HTMLFormElement>('[data-testers]');
+  const done = document.querySelector<HTMLElement>('[data-done]');
+
+  type Saved = { name: string; mail: string };
+  const full = document.querySelector<HTMLElement>('[data-full]');
+  let registered = false;
+
+  const showFull = () => {
+    if (!form || !full || registered) return;
+    form.hidden = true;
+    full.hidden = false;
+  };
+
+  /** Compteur de places, depuis l'API de l'app. Sans réponse, la section garde « 20 places ». */
+  const renderSeats = (seats: number, taken: number) => {
+    const dots = document.querySelector<HTMLElement>('[data-dots]');
+    const label = document.querySelector<HTMLElement>('[data-seats-label]');
+    if (!dots || !label) return;
+    taken = Math.min(seats, Math.max(0, taken));
+    const left = seats - taken;
+    dots.replaceChildren(
+      ...Array.from({ length: seats }, (_, i) => {
+        const d = document.createElement('span');
+        d.className = i < taken ? 'seat on' : 'seat';
+        return d;
+      }),
+    );
+    label.textContent = left === 0 ? `Complet · ${seats} testeurs inscrits` : `${left} ${left > 1 ? 'places restantes' : 'place restante'} sur ${seats}`;
+    const fs = document.querySelector('[data-full-seats]');
+    if (fs) fs.textContent = String(seats);
+    if (left === 0) showFull();
+  };
+  const loadSeats = () =>
+    fetch('/api/testeurs', { headers: { Accept: 'application/json' } })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { seats?: number; taken?: number } | null) => {
+        if (d && typeof d.seats === 'number' && typeof d.taken === 'number') renderSeats(d.seats, d.taken);
+      })
+      .catch(() => {});
+
+  const showDone = (s: Saved | null, focus = false) => {
+    if (!form || !done) return;
+    registered = true;
+    form.hidden = true;
+    if (full) full.hidden = true;
+    done.classList.add('shown');
+    if (s) {
+      done.querySelector('[data-done-name]')!.textContent = `, ${s.name}`;
+      const mail = done.querySelector<HTMLElement>('[data-done-mail]')!;
+      mail.textContent = `Inscription envoyée pour ${s.mail}.`;
+      mail.hidden = false;
+    }
+    if (focus) done.focus();
+  };
+
+  if (form && done) {
+    try {
+      const saved = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Saved | null;
+      if (saved?.mail) showDone(saved);
+    } catch {}
+    loadSeats();
+
+    const name = form.querySelector<HTMLInputElement>('#t-prenom')!;
+    const email = form.querySelector<HTMLInputElement>('#t-mail')!;
+    const stay = form.querySelector<HTMLInputElement>('[data-stay]')!;
+    const consent = form.querySelector<HTMLInputElement>('[data-consent]')!;
+    const error = form.querySelector<HTMLElement>('[data-error]')!;
+    const submit = form.querySelector<HTMLButtonElement>('[data-submit]')!;
+    const captcha = form.querySelector<HTMLElement>('[data-captcha]');
+    const msg = form.dataset;
+
+    const setError = (text: string, field?: HTMLElement) => {
+      error.textContent = text;
+      for (const el of [name, email, stay, consent]) el.toggleAttribute('aria-invalid', el === field);
+      field?.focus();
+    };
+    form.addEventListener('input', () => setError(''));
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (submit.disabled) return;
+      const data = Object.fromEntries(new FormData(form));
+      const n = name.value.trim();
+      const m = email.value.trim().toLowerCase();
+      if (!n) return setError(msg.errName!, name);
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m)) return setError(msg.errEmail!, email);
+      if (!stay.checked) return setError(msg.errStay!, stay);
+      if (!consent.checked) return setError(msg.errConsent!, consent);
+      if (captcha && !data['cf-turnstile-response']) return setError(msg.errCaptcha!);
+
+      const label = submit.textContent;
+      submit.disabled = true;
+      submit.textContent = msg.sending!;
+      let res: { ok: boolean; error?: string } = { ok: false, error: 'server' };
+      try {
+        const r = await fetch(form.action, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(data),
+        });
+        res = await r.json();
+      } catch {}
+      submit.disabled = false;
+      submit.textContent = label;
+      const ts = (window as { turnstile?: { reset: (el: HTMLElement) => void } }).turnstile;
+      if (captcha && ts) ts.reset(captcha);
+
+      if (!res.ok) {
+        const fields: Record<string, [string, HTMLElement]> = {
+          name: [msg.errName!, name],
+          email: [msg.errEmail!, email],
+          stay: [msg.errStay!, stay],
+          consent: [msg.errConsent!, consent],
+        };
+        const f = res.error ? fields[res.error] : undefined;
+        if (f) return setError(f[0], f[1]);
+        if (res.error === 'full') {
+          setError(msg.errFull!);
+          return loadSeats();
+        }
+        return setError(res.error === 'captcha' ? msg.errCaptcha! : msg.errServer!);
+      }
+
+      const saved = { name: n.split(/\s+/)[0], mail: m };
+      try {
+        localStorage.setItem(KEY, JSON.stringify(saved));
+      } catch {}
+      showDone(saved, true);
+      loadSeats();
+    });
+  }
+</script>
+
+<style>
+  .testers {
+    position: relative;
+    background: var(--paper);
+    padding: 130px var(--gutter);
+    overflow: hidden;
+    scroll-margin-top: 40px;
+  }
+  .grid {
+    max-width: var(--max);
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 64px;
+    align-items: start;
+  }
+  @media (max-width: 899px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .kicker {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: #7a561a;
+  }
+  h2 {
+    margin-top: 16px;
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: clamp(40px, 5.2vw, 66px);
+    line-height: 1;
+    color: var(--ink);
+    text-wrap: balance;
+  }
+  em {
+    color: var(--oxblood);
+  }
+  .lead {
+    margin-top: 22px;
+    max-width: 480px;
+    font-size: 17px;
+    line-height: 1.65;
+    color: rgba(35, 32, 26, 0.8);
+  }
+
+  .steps {
+    margin: 34px 0 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    border-top: 0.5px solid rgba(35, 32, 26, 0.22);
+  }
+  .steps li {
+    display: flex;
+    gap: 18px;
+    align-items: baseline;
+    padding: 16px 0;
+    border-bottom: 0.5px solid rgba(35, 32, 26, 0.22);
+    font-size: 15.5px;
+    line-height: 1.55;
+    color: var(--ink);
+  }
+  .num {
+    flex: none;
+    width: 30px;
+    font-family: var(--serif);
+    font-weight: 500;
+    font-size: 20px;
+    color: #7a561a;
+  }
+  .steps.small {
+    margin: 0;
+  }
+  .steps.small li {
+    gap: 16px;
+    padding: 13px 0;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .steps.small .num {
+    width: 26px;
+    font-size: 19px;
+  }
+
+  .seats {
+    margin-top: 34px;
+  }
+  .dots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .seat {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1px rgba(107, 30, 35, 0.45);
+  }
+  .seat.on {
+    background: var(--oxblood);
+    box-shadow: inset 0 0 0 1px var(--oxblood);
+  }
+  .seats-label {
+    margin-top: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: var(--oxblood);
+  }
+
+  .card {
+    background: var(--paper-light);
+    border-radius: 24px;
+    padding: clamp(26px, 3.4vw, 40px);
+    box-shadow:
+      0 30px 60px -30px rgba(35, 32, 26, 0.45),
+      inset 0 0 0 0.5px rgba(181, 137, 46, 0.6);
+  }
+  h3 {
+    margin: 0;
+    font-family: var(--serif);
+    font-weight: 500;
+    font-size: 30px;
+    line-height: 1.1;
+    color: var(--ink);
+  }
+  .done h3 {
+    font-size: 32px;
+  }
+
+  .form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .form[hidden] {
+    display: none;
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .field label,
+  legend {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #4a4336;
+  }
+  .field input {
+    min-height: 50px;
+    padding: 0 16px;
+    border: none;
+    border-radius: 12px;
+    background: var(--paper);
+    box-shadow: inset 0 0 0 1px rgba(35, 32, 26, 0.2);
+    font-family: var(--serif-text);
+    font-size: 18px;
+    color: var(--ink);
+    outline-offset: 2px;
+  }
+  .field input::placeholder {
+    color: #8a8070;
+  }
+  .field input:focus-visible {
+    outline: 2px solid var(--gold);
+  }
+  input[aria-invalid] {
+    box-shadow: inset 0 0 0 1px var(--oxblood);
+  }
+  .help {
+    font-size: 13px;
+    line-height: 1.45;
+    color: #5e5648;
+  }
+
+  .devices {
+    margin: 0;
+    padding: 0;
+    border: none;
+  }
+  legend {
+    margin-bottom: 8px;
+    padding: 0;
+  }
+  .pills {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .pill span {
+    min-height: 44px;
+    padding: 0 18px;
+    border-radius: 22px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 500;
+    transition: background 0.2s;
+  }
+  .pill input:checked + span {
+    background: var(--ink);
+    color: var(--paper-light);
+  }
+  .pill input:focus-visible + span {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+  }
+
+  .check {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    cursor: pointer;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--ink);
+  }
+  .check input {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin: 2px 0 0;
+    accent-color: var(--oxblood);
+  }
+  .check input[aria-invalid] {
+    outline: 2px solid var(--oxblood);
+    outline-offset: 2px;
+  }
+
+  .hp {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .error {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--oxblood);
+  }
+  .error:not(:empty) {
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: rgba(107, 30, 35, 0.08);
+  }
+  .nojs-error {
+    display: none;
+  }
+  .nojs-error:target {
+    display: block;
+  }
+
+  .submit {
+    min-height: 56px;
+    border: none;
+    border-radius: 28px;
+    cursor: pointer;
+    background: var(--oxblood);
+    color: var(--paper-light);
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    transition: background 0.3s;
+  }
+  .submit:hover {
+    background: #561519;
+  }
+  .submit:disabled {
+    cursor: progress;
+    opacity: 0.75;
+  }
+  .note {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: #5e5648;
+    text-align: center;
+  }
+  .note.left {
+    font-size: 13px;
+    text-align: left;
+  }
+
+  .panel[hidden] {
+    display: none;
+  }
+  .panel {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .full-text {
+    font-size: 16px;
+    line-height: 1.6;
+    color: rgba(35, 32, 26, 0.8);
+  }
+  .done {
+    display: none;
+    gap: 18px;
+    outline: none;
+  }
+  .done.shown,
+  .done:target {
+    display: flex;
+  }
+  /* Sans JS : l'envoi revient sur #testeurs-merci, on masque le formulaire */
+  .card:has(.done:target) .form {
+    display: none;
+  }
+  .check-disc {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: var(--oxblood);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+</style>

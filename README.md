@@ -37,11 +37,19 @@ Pour un texte qui dépend du mode, utiliser `ModeText` :
 
 ## Formulaire de contact
 
-`/contact` et `/en/contact` envoient vers `/api/contact` (`src/pages/api/contact.ts`), la seule route rendue côté serveur (fonction Vercel via `@astrojs/vercel`). Le message part vers `CONTACT_EMAIL` (`src/config.ts`) par l'API Resend, avec l'adresse du visiteur en « répondre à ».
+`/contact` et `/en/contact` envoient vers `/api/contact` (`src/pages/api/contact.ts`), la seule route rendue côté serveur (fonction Vercel via `@astrojs/vercel`). Le message part vers `CONTACT_EMAIL` (`src/config.ts`) par l'API transactionnelle de Brevo, avec l'adresse du visiteur en « répondre à ».
 
-- Variables (voir `.env.example`) : `RESEND_API_KEY` (obligatoire), `CONTACT_FROM` (facultatif). En local dans `.env`, en production dans Vercel › Settings › Environment Variables.
-- Le domaine de `CONTACT_FROM` (bibliae.app) doit être vérifié chez Resend (enregistrements DNS).
+- Variables (voir `.env.example`) : `BREVO_API_KEY` (obligatoire, clé API « xkeysib-… »), `CONTACT_FROM` (facultatif). En local dans `.env`, en production dans Vercel › Settings › Environment Variables.
+- Le domaine de `CONTACT_FROM` (bibliae.app) doit être vérifié chez Brevo (enregistrements DNS : SPF, DKIM), comme pour les e-mails de l'app.
 - Anti-spam : champ caché « pot de miel » et refus des requêtes d'un autre domaine.
+
+## Inscription des testeurs Android
+
+La section « Devenir testeur » de l'accueil (`src/components/Testers.astro`, lien dans le menu) envoie vers `/api/testeurs`. Après le pot de miel et Turnstile, la route enregistre l'inscription dans l'API de l'app (`TESTERS_API_URL`, table `testers` du Postgres du VPS), avec la clé partagée `TESTERS_API_KEY` (= `SITE_API_KEY` du serveur), et l'API envoie l'alerte « nouveau testeur » par son SMTP (Brevo). `GET /api/testeurs` donne le compteur de places affiché sur la page. L'ajout dans la Play Console et l'envoi du lien du test se font à la main. La section et le lien disparaissent quand `ANDROID.live` passe à `true`.
+
+## Suppression du compte du quiz
+
+`/supprimer-mon-compte` et `/en/delete-account` (`src/components/DeleteAccountPage.astro`) : le lien à donner à Google Play (Play Console › Contenu de l'application › Sécurité des données › Suppression des données). La page se connecte à l'API de l'app depuis le navigateur (`PUBLIC_QUIZ_API_URL`, `/auth/login`), puis appelle `DELETE /me`. Le site ne voit passer ni l'adresse ni le mot de passe. Côté serveur, `CORS_ORIGINS` doit inclure `https://bibliae.app`.
 
 ## Reste à fournir avant la mise en ligne
 

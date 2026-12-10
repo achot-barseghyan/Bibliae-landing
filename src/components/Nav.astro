@@ -2,7 +2,7 @@
 import { Image } from 'astro:assets';
 import icon from '../assets/icone/icon-180.png';
 import ModeText from './ModeText.astro';
-import { IOS, LITURGY_URL, ROSARY_URL } from '../config';
+import { IOS, LITURGY_URL, ROSARY_URL, TESTERS } from '../config';
 
 const release = IOS.label.charAt(0).toUpperCase() + IOS.label.slice(1);
 ---
@@ -19,6 +19,7 @@ const release = IOS.label.charAt(0).toUpperCase() + IOS.label.slice(1);
       <a class="liturgy" href={LITURGY_URL}><span class="dot" aria-hidden="true"></span>Liturgie du jour</a>
       <a class="liturgy rosary" href={ROSARY_URL}><span class="dot dot-gold" aria-hidden="true"></span>Chapelet</a>
       <a class="link" href="/#fonctions">Fonctionnalités</a>
+      {TESTERS.open && <a class="link" href="/#testeurs">Devenir testeur</a>}
       <a class="cta" href="/#telecharger"><ModeText><Fragment slot="live">Télécharger</Fragment><Fragment slot="soon">{release}</Fragment></ModeText></a>
       <button class="toggle" type="button" aria-expanded="false" aria-controls="nav-menu" aria-label="Ouvrir le menu" data-nav-toggle>
         <span></span><span></span>
@@ -29,6 +30,7 @@ const release = IOS.label.charAt(0).toUpperCase() + IOS.label.slice(1);
     <a href={LITURGY_URL}><span class="dot" aria-hidden="true"></span>Liturgie du jour</a>
     <a href={ROSARY_URL}><span class="dot dot-gold" aria-hidden="true"></span>Chapelet</a>
     <a href="/#fonctions">Fonctionnalités</a>
+    {TESTERS.open && <a href="/#testeurs">Devenir testeur</a>}
   </div>
 </header>
 

@@ -6,6 +6,12 @@ export const IOS = { live: true, label: '22 octobre' };
 export const ANDROID = { live: false, label: 'prochainement' };
 /** true tant qu'aucune version n'est disponible (« Sur iPhone le 22 octobre »). */
 export const PRELAUNCH = !IOS.live && !ANDROID.live;
+/**
+ * Test fermé Google Play (section « Devenir testeur » de l'accueil, lien du menu). Les inscriptions et le compteur
+ * de places viennent de l'API de l'app (table testers) ; `seats` ne sert qu'à l'affichage avant sa réponse.
+ * La section disparaît quand `open` passe à false.
+ */
+export const TESTERS = { open: !ANDROID.live, seats: 20 };
 export const APP_STORE_ID = '6822832756';
 export const APP_STORE_URL = `https://apps.apple.com/app/id${APP_STORE_ID}`;
 export const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=XXX';

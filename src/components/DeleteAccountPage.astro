@@ -1,0 +1,496 @@
+---
+import { Image } from 'astro:assets';
+import { PUBLIC_QUIZ_API_URL } from 'astro:env/client';
+import Base from '../layouts/Base.astro';
+import Footer from './Footer.astro';
+import icon from '../assets/icone/icon-60.png';
+import { SITE_URL } from '../config';
+
+// Suppression du compte du quiz depuis le web (exigée par Google Play pour une app avec comptes).
+// Tout se passe dans le navigateur : connexion à l'API de l'app (/auth/login), puis DELETE /me.
+// Le site ne voit passer ni l'adresse ni le mot de passe. L'API doit autoriser l'origine
+// https://bibliae.app (CORS_ORIGINS dans le .env du serveur).
+
+interface Props {
+  lang?: 'fr' | 'en';
+}
+const { lang = 'fr' } = Astro.props;
+const PRIVACY = 'privacy@bibliae.app';
+
+const t = {
+  fr: {
+    title: 'Supprimer mon compte — Bibliae',
+    description: 'Supprime ton compte du quiz Bibliae et toutes ses données, depuis le web.',
+    privacyHref: '/confidentialite',
+    kicker: 'Compte du quiz',
+    h1: ['Supprimer', 'mon compte'],
+    lead: "Le compte ne sert qu'au quiz biblique. Le reste de l'application fonctionne sans compte : tes notes et ta lecture restent sur ton téléphone.",
+    email: 'Adresse e-mail du compte',
+    password: 'Mot de passe',
+    login: 'Continuer',
+    loggingIn: 'Vérification…',
+    forgot: 'Mot de passe oublié ?',
+    forgotText: "Écris-nous depuis l'adresse du compte, nous le supprimons à la main sous 30 jours.",
+    mailSubject: 'Suppression de mon compte Bibliae',
+    mailBody: "Bonjour,\n\nJe demande la suppression de mon compte du quiz Bibliae associé à cette adresse.\n\nPseudo (si je m'en souviens) : \n",
+    writeUs: 'Écrire à',
+    account: 'Compte',
+    deleted: 'Seront effacés tout de suite et définitivement :',
+    deletedList: ['ton compte : pseudo, adresse e-mail, mot de passe', 'tes parties, scores, niveau et progression', "ton adresse postale, si tu as gagné un concours"],
+    kept: "Restent seulement, sans lien avec toi : ton pseudo et ton score si tu as gagné un concours du mois (historique des gagnants), et ton pseudo sur les signalements de questions déjà envoyés.",
+    confirm: 'Je comprends que cette suppression est définitive.',
+    del: 'Supprimer définitivement',
+    deleting: 'Suppression…',
+    cancel: 'Annuler',
+    doneTitle: 'Compte supprimé.',
+    doneText: "Toutes les données de ton compte sont effacées. Tu peux continuer à utiliser Bibliae sans compte, ou en recréer un dans le quiz quand tu veux.",
+    errLogin: 'E-mail ou mot de passe incorrect.',
+    errEmpty: 'Indique ton adresse e-mail et ton mot de passe.',
+    errLimit: 'Trop d’essais. Attends une minute avant de réessayer.',
+    errConfirm: 'Coche la case pour confirmer.',
+    errServer: 'Le serveur ne répond pas. Réessaie dans un moment, ou écris-nous.',
+    errExpired: 'Ta session a expiré. Recommence.',
+    nojs: 'Cette page a besoin de JavaScript. Sans lui, écris-nous depuis l’adresse du compte :',
+    policy: 'Politique de confidentialité',
+  },
+  en: {
+    title: 'Delete my account — Bibliae',
+    description: 'Delete your Bibliae quiz account and all its data, from the web.',
+    privacyHref: '/en/privacy',
+    kicker: 'Quiz account',
+    h1: ['Delete', 'my account'],
+    lead: 'The account is only used for the Bible quiz. The rest of the app works without an account: your notes and reading stay on your phone.',
+    email: 'Account email address',
+    password: 'Password',
+    login: 'Continue',
+    loggingIn: 'Checking…',
+    forgot: 'Forgot your password?',
+    forgotText: "Email us from the account's address and we will delete it by hand within 30 days.",
+    mailSubject: 'Delete my Bibliae account',
+    mailBody: 'Hello,\n\nPlease delete the Bibliae quiz account linked to this email address.\n\nUsername (if I remember it): \n',
+    writeUs: 'Email',
+    account: 'Account',
+    deleted: 'Erased immediately and permanently:',
+    deletedList: ['your account: username, email address, password', 'your games, scores, level and progress', 'your postal address, if you won a contest'],
+    kept: 'Only these remain, unlinked from you: your username and score if you won a monthly contest (winners history), and your username on question reports already sent.',
+    confirm: 'I understand this deletion is permanent.',
+    del: 'Delete permanently',
+    deleting: 'Deleting…',
+    cancel: 'Cancel',
+    doneTitle: 'Account deleted.',
+    doneText: 'All your account data has been erased. You can keep using Bibliae without an account, or create a new one in the quiz whenever you like.',
+    errLogin: 'Wrong email or password.',
+    errEmpty: 'Enter your email address and password.',
+    errLimit: 'Too many attempts. Wait a minute before trying again.',
+    errConfirm: 'Tick the box to confirm.',
+    errServer: 'The server is not responding. Try again later, or email us.',
+    errExpired: 'Your session expired. Start again.',
+    nojs: 'This page needs JavaScript. Without it, email us from the account’s address:',
+    policy: 'Privacy policy',
+  },
+}[lang];
+
+const mailto = `mailto:${PRIVACY}?subject=${encodeURIComponent(t.mailSubject)}&body=${encodeURIComponent(t.mailBody)}`;
+const alternates = [
+  { hreflang: 'fr', href: new URL('/supprimer-mon-compte', SITE_URL).href },
+  { hreflang: 'en', href: new URL('/en/delete-account', SITE_URL).href },
+  { hreflang: 'x-default', href: new URL('/supprimer-mon-compte', SITE_URL).href },
+];
+---
+
+<Base title={t.title} description={t.description} ogTitle={t.title} ogDescription={t.description} lang={lang} alternates={alternates} themeColor="#141C30">
+  <main class="page">
+    <a class="brand" href="/">
+      <Image src={icon} alt="" width={30} height={30} densities={[1, 2]} loading="eager" />
+      <span>Bibliae</span>
+    </a>
+
+    <div
+      class="card"
+      data-delete
+      data-api={PUBLIC_QUIZ_API_URL}
+      data-err-login={t.errLogin}
+      data-err-empty={t.errEmpty}
+      data-err-limit={t.errLimit}
+      data-err-confirm={t.errConfirm}
+      data-err-server={t.errServer}
+      data-err-expired={t.errExpired}
+      data-logging-in={t.loggingIn}
+      data-deleting={t.deleting}>
+      <p class="kicker">{t.kicker}</p>
+      <h1>{t.h1[0]} <em>{t.h1[1]}</em></h1>
+
+      <noscript><p class="note">{t.nojs} <a href={mailto}>{PRIVACY}</a></p></noscript>
+
+      <section data-step="login">
+        <p class="lead">{t.lead}</p>
+        <form class="form" data-login novalidate>
+          <label class="field">
+            <span>{t.email}</span>
+            <input name="email" type="email" autocomplete="username" required aria-describedby="del-error" />
+          </label>
+          <label class="field">
+            <span>{t.password}</span>
+            <input name="password" type="password" autocomplete="current-password" required aria-describedby="del-error" />
+          </label>
+          <p class="error" id="del-error" role="alert" data-error></p>
+          <button class="btn" type="submit" data-login-btn>{t.login}</button>
+        </form>
+        <div class="forgot">
+          <p class="forgot-title">{t.forgot}</p>
+          <p>{t.forgotText} {t.writeUs} <a href={mailto}>{PRIVACY}</a>.</p>
+        </div>
+      </section>
+
+      <section data-step="confirm" hidden>
+        <p class="who">{t.account} : <strong data-pseudo></strong> <span data-email></span></p>
+        <p class="list-title">{t.deleted}</p>
+        <ul class="list">
+          {t.deletedList.map((d) => <li>{d}</li>)}
+        </ul>
+        <p class="kept">{t.kept}</p>
+        <label class="check"><input type="checkbox" data-sure />{t.confirm}</label>
+        <p class="error" role="alert" data-error-confirm></p>
+        <button class="btn danger" type="button" data-delete-btn>{t.del}</button>
+        <button class="link" type="button" data-cancel>{t.cancel}</button>
+      </section>
+
+      <section data-step="done" hidden tabindex="-1">
+        <div class="tick" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#F7F1E3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        </div>
+        <h2>{t.doneTitle}</h2>
+        <p class="lead">{t.doneText}</p>
+      </section>
+
+      <p class="foot"><a href={t.privacyHref}>{t.policy}</a></p>
+    </div>
+  </main>
+  <Footer lang={lang} />
+</Base>
+
+<script>
+  const card = document.querySelector<HTMLElement>('[data-delete]')!;
+  const msg = card.dataset;
+  const api = (path: string) => new URL(path, msg.api).href;
+  const steps = card.querySelectorAll<HTMLElement>('[data-step]');
+  const show = (name: string) => steps.forEach((s) => (s.hidden = s.dataset.step !== name));
+
+  const form = card.querySelector<HTMLFormElement>('[data-login]')!;
+  const error = card.querySelector<HTMLElement>('[data-error]')!;
+  const loginBtn = card.querySelector<HTMLButtonElement>('[data-login-btn]')!;
+  const sure = card.querySelector<HTMLInputElement>('[data-sure]')!;
+  const errorConfirm = card.querySelector<HTMLElement>('[data-error-confirm]')!;
+  const delBtn = card.querySelector<HTMLButtonElement>('[data-delete-btn]')!;
+
+  // Jeton de session : gardé en mémoire le temps de la page, jamais enregistré
+  let token = '';
+
+  const busy = (btn: HTMLButtonElement, label: string | null) => {
+    if (label) {
+      btn.dataset.label = btn.textContent ?? '';
+      btn.textContent = label;
+    } else btn.textContent = btn.dataset.label ?? btn.textContent;
+    btn.disabled = !!label;
+  };
+
+  form.addEventListener('input', () => (error.textContent = ''));
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (loginBtn.disabled) return;
+    const email = String(new FormData(form).get('email') ?? '').trim();
+    const password = String(new FormData(form).get('password') ?? '');
+    if (!email || !password) return (error.textContent = msg.errEmpty!);
+
+    busy(loginBtn, msg.loggingIn!);
+    let res: Response | null = null;
+    try {
+      res = await fetch(api('/auth/login'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      });
+    } catch {}
+    busy(loginBtn, null);
+
+    if (!res) return (error.textContent = msg.errServer!);
+    if (res.status === 401) return (error.textContent = msg.errLogin!);
+    if (res.status === 429) return (error.textContent = msg.errLimit!);
+    const out = (await res.json().catch(() => null)) as { token?: string; user?: { pseudo?: string; email?: string } } | null;
+    if (!res.ok || !out?.token) return (error.textContent = msg.errServer!);
+
+    token = out.token;
+    form.reset();
+    card.querySelector('[data-pseudo]')!.textContent = out.user?.pseudo ?? '';
+    card.querySelector('[data-email]')!.textContent = out.user?.email ? `(${out.user.email})` : '';
+    sure.checked = false;
+    errorConfirm.textContent = '';
+    show('confirm');
+    delBtn.focus();
+  });
+
+  sure.addEventListener('change', () => (errorConfirm.textContent = ''));
+  card.querySelector('[data-cancel]')!.addEventListener('click', () => {
+    token = '';
+    show('login');
+  });
+
+  delBtn.addEventListener('click', async () => {
+    if (delBtn.disabled) return;
+    if (!sure.checked) {
+      errorConfirm.textContent = msg.errConfirm!;
+      return sure.focus();
+    }
+    busy(delBtn, msg.deleting!);
+    let res: Response | null = null;
+    try {
+      res = await fetch(api('/me'), { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } });
+    } catch {}
+    busy(delBtn, null);
+
+    if (res?.status === 401) {
+      token = '';
+      show('login');
+      error.textContent = msg.errExpired!;
+      return;
+    }
+    if (!res?.ok) return (errorConfirm.textContent = msg.errServer!);
+    token = '';
+    show('done');
+    card.querySelector<HTMLElement>('[data-step="done"]')!.focus();
+  });
+</script>
+
+<style>
+  .page {
+    min-height: 100svh;
+    padding: 28px 16px 56px;
+    background: radial-gradient(120% 60% at 50% 12%, #2a3c66 0%, #141c30 55%, #0e1424 100%);
+    color: var(--night-cream);
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--serif);
+    font-size: 22px;
+    color: var(--night-cream);
+  }
+  .brand img {
+    border-radius: 8px;
+  }
+  .card {
+    max-width: 520px;
+    margin: 48px auto 0;
+    padding: 40px 28px 24px;
+    border-radius: 24px;
+    background: var(--paper-light);
+    color: var(--ink);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+  }
+  [hidden] {
+    display: none !important;
+  }
+  .kicker {
+    font-weight: 600;
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: #8a6420;
+  }
+  h1 {
+    margin-top: 8px;
+    font-family: var(--serif);
+    font-weight: 300;
+    font-size: clamp(38px, 9vw, 50px);
+    line-height: 1.02;
+  }
+  h1 em,
+  h2 {
+    color: var(--oxblood);
+  }
+  h2 {
+    margin: 16px 0 0;
+    font-family: var(--serif);
+    font-weight: 500;
+    font-size: 32px;
+    line-height: 1.1;
+  }
+  .lead {
+    margin-top: 12px;
+    font-family: var(--serif-text);
+    font-size: 18px;
+    line-height: 1.45;
+    color: rgba(35, 32, 26, 0.8);
+  }
+  .note {
+    margin-top: 16px;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .form {
+    margin-top: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .field span {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #4a4336;
+  }
+  .field input {
+    min-height: 50px;
+    padding: 0 16px;
+    border: none;
+    border-radius: 12px;
+    background: var(--paper);
+    box-shadow: inset 0 0 0 1px rgba(35, 32, 26, 0.2);
+    font-family: var(--serif-text);
+    font-size: 18px;
+    color: var(--ink);
+  }
+  .field input:focus-visible,
+  .check input:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+  }
+  .error {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--oxblood);
+  }
+  .error:not(:empty) {
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: rgba(107, 30, 35, 0.08);
+  }
+  .btn {
+    width: 100%;
+    min-height: 54px;
+    margin-top: 4px;
+    border: none;
+    border-radius: 28px;
+    cursor: pointer;
+    background: var(--ink);
+    color: var(--paper-light);
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .btn.danger {
+    margin-top: 16px;
+    background: var(--oxblood);
+  }
+  .btn.danger:hover {
+    background: #561519;
+  }
+  .btn:disabled {
+    cursor: progress;
+    opacity: 0.75;
+  }
+  .link {
+    display: block;
+    margin: 10px auto 0;
+    padding: 10px 16px;
+    border: none;
+    background: none;
+    cursor: pointer;
+    font-family: var(--sans);
+    font-size: 14px;
+    color: #5e5648;
+    text-decoration: underline;
+  }
+  .forgot {
+    margin-top: 24px;
+    padding-top: 18px;
+    border-top: 1px solid rgba(35, 32, 26, 0.12);
+    font-size: 14px;
+    line-height: 1.5;
+    color: #4a4336;
+  }
+  .forgot-title {
+    font-weight: 600;
+    color: var(--ink);
+  }
+  a {
+    color: var(--oxblood);
+    text-decoration: underline;
+  }
+  .who {
+    margin-top: 18px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: var(--paper);
+    font-size: 15px;
+    line-height: 1.45;
+  }
+  .who span {
+    color: #5e5648;
+  }
+  .list-title {
+    margin-top: 20px;
+    font-weight: 600;
+    font-size: 15px;
+  }
+  .list {
+    margin-top: 8px;
+    padding-left: 20px;
+    list-style: disc;
+    font-size: 15px;
+    line-height: 1.55;
+  }
+  .kept {
+    margin-top: 14px;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: #5e5648;
+  }
+  .check {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    margin-top: 18px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .check input {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin: 2px 0 0;
+    accent-color: var(--oxblood);
+  }
+  [data-step='done'] {
+    outline: none;
+  }
+  .tick {
+    margin-top: 20px;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: var(--oxblood);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .foot {
+    margin-top: 24px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(35, 32, 26, 0.12);
+    font-size: 13px;
+    text-align: center;
+  }
+</style>
